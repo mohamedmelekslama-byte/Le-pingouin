@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le pingouin prend la page ! – Ping'u Adventures</title>
+<style>
+*{box-sizing:border-box;user-select:none}
+html{scroll-behavior:auto}
+body{margin:0;background:#0d1b2a;font-family:'Segoe UI',Tahoma,sans-serif;color:#fff}
+#world{position:relative;width:75200px;height:640px;margin:0;overflow:hidden;background:linear-gradient(90deg,#E0F7FA 0px,#87CEEB 7080px,#3a506b 17936px,#14213d 28320px,#0d1b2a 36816px,#2b0a3d 47200px,#2b0a3d 100%)}
+#world::before{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:#0077b6}
+.banner{position:absolute;top:100px;font-size:1.5rem;font-weight:700;color:#fffa;text-shadow:1px 2px 4px #0006;pointer-events:none}
+.flag-pole{position:absolute;left:75080px;top:190px;width:8px;height:370px;background:linear-gradient(90deg,#f1faee,#adb5bd);border-radius:4px}
+.flag-ball{position:absolute;left:75076px;top:178px;width:16px;height:16px;border-radius:50%;background:#ffd166;box-shadow:0 0 10px #ffd166}
+.flag-cloth{position:absolute;left:75088px;top:196px;width:60px;height:40px;background:#e63946;clip-path:polygon(0 0,100% 50%,0 100%);transform-origin:left center;animation:wave .7s ease-in-out infinite alternate}
+@keyframes wave{from{transform:skewY(-7deg) scaleX(1)}to{transform:skewY(7deg) scaleX(.8)}}
+.zone{position:absolute;top:0;height:640px;pointer-events:none;border-left:4px dashed #ffffffcc;box-shadow:inset 6px 0 14px -6px #fff8}
+.zone:first-of-type{border-left:0;box-shadow:none}
+.gate{position:absolute;top:0;width:8px;height:560px;background:linear-gradient(90deg,#f1faee,#adb5bd);opacity:.85;border-radius:4px}
+.gate-flag{position:absolute;top:130px;width:60px;height:40px;background:#2a9d8f;clip-path:polygon(0 0,100% 50%,0 100%);transform-origin:left center;animation:wave .7s ease-in-out infinite alternate}
+.gate-label{position:absolute;top:55px;width:140px;text-align:center;font-weight:700;font-size:.95rem;color:#fff;text-shadow:1px 2px 4px #0008;pointer-events:none}
+.monkey{position:absolute;font-size:28px;width:32px;height:30px;line-height:30px}
+.wall{writing-mode:vertical-rl;line-height:50px}
+#world>h1{position:absolute;top:150px;left:0;width:900px;text-align:center;margin:0;font-size:2rem;color:#1d3557}
+#world>h1+p{position:absolute;top:205px;left:0;width:900px;text-align:center;margin:0;color:#1d3557}
+/* Chaque élément .s est une plateforme solide : vraie balise HTML détournée */
+.s{position:absolute;margin:0;padding:0;height:30px;font:700 13px/26px monospace;text-align:center;background:#caf0f8;color:#023e8a;border:2px solid #fff;border-radius:8px;box-shadow:inset 0 6px 0 #fff;list-style:none;cursor:default;overflow:hidden}
+button.s,input.s,textarea.s{outline:0;resize:none}
+footer.s{border-radius:0;background:#a8dadc;line-height:70px;font-size:16px}
+.blk{width:34px;height:34px;line-height:30px;font-size:18px;background:#ffb703;color:#fff;box-shadow:none}
+.blk.used{background:#6c757d}
+#igloo{background:#e63946;color:#fff;border-color:#ffd166;box-shadow:none;line-height:26px}
+ul{margin:0;padding:0}
+.crab,.fish,.spike{position:absolute}
+.crab{font-size:26px;width:34px;height:28px;line-height:28px}
+.fish{font-size:20px;width:26px;height:22px;line-height:22px}
+.spike{width:36px;height:24px;background:#e0fbfc;clip-path:polygon(0 100%,17% 0,33% 100%,50% 0,66% 100%,83% 0,100% 100%)}
+#pingu{position:absolute;left:0;top:0;width:34px;height:42px;z-index:5;pointer-events:none}
+#pingu svg{display:block;margin-left:-4px}
+.hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(820px,96vw);display:flex;justify-content:space-between;align-items:center;background:#fffd;color:#1d3557;padding:7px 18px;border-radius:30px;font-weight:700;z-index:20;pointer-events:none}
+.pill{background:#1d3557;color:#ffd166;padding:3px 14px;border-radius:20px;font-size:.9rem}
+#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#1d3557;color:#ffd166;padding:8px 20px;border-radius:20px;font-weight:700;z-index:20;opacity:0;transition:opacity .4s}
+.keys{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:#0009;padding:6px 18px;border-radius:20px;font-size:.9rem;z-index:20}
+kbd{background:#f1faee;color:#1d3557;padding:1px 6px;border-radius:4px;font-weight:700}
+.overlay{position:fixed;inset:0;background:#0d1b2ae6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;z-index:100}
+.overlay h2{font-size:2.3rem;margin:0 0 12px;color:#ffd166}
+.overlay p{max-width:540px;line-height:1.6;color:#e0fbfc;margin:0 0 22px}
+.bird{position:absolute;font-size:26px;width:34px;height:26px;line-height:26px}
+.pu{position:absolute;font-size:24px;width:28px;height:28px;line-height:28px;animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-6px)}}
+.dbtn{background:#1d3557;color:#fff;border:0;padding:8px 20px;margin:0 4px;font-size:1rem;font-weight:700;border-radius:30px;cursor:pointer;opacity:.55}
+.dbtn.sel{opacity:1;outline:3px solid #ffd166}
+.pipe{background:linear-gradient(90deg,#2a9d3a,#8ff09b,#2a9d3a);border:3px solid #14532d;border-radius:6px 6px 0 0;box-shadow:inset 0 8px 0 #1b7a2b}
+.cloud{background:#fff;color:#fff}
+.spike.plant{clip-path:none;background:none;font-size:22px;line-height:24px;text-align:center}
+.pu[data-t=poison]{filter:hue-rotate(250deg) saturate(.5) brightness(.8)}
+.wf{filter:drop-shadow(0 0 8px #ffd166) hue-rotate(0deg);animation:bob 1s ease-in-out infinite alternate,wfg 2s linear infinite}
+@keyframes wfg{to{filter:drop-shadow(0 0 8px #fff) hue-rotate(360deg)}}
+.warp{filter:hue-rotate(-60deg) saturate(1.4)}
+.prop{position:absolute;font-size:34px;opacity:.55;pointer-events:none;z-index:0}
+#world.w-moon{filter:hue-rotate(200deg) brightness(.85)}
+#world.w-rush{animation:rb 1.2s linear infinite}
+@keyframes rb{to{filter:hue-rotate(360deg)}}
+#world.w-coins{filter:sepia(.6) saturate(2)}
+#world.w-dance .crab,#world.w-dance .monkey,#world.w-dance .bird{animation:dance .4s ease-in-out infinite alternate}
+@keyframes dance{from{transform:rotate(-14deg) scale(1.15)}to{transform:rotate(14deg) scale(.9)}}
+.bld{background:repeating-linear-gradient(90deg,transparent 0 10px,#ffe0668a 10px 18px,transparent 18px 30px),linear-gradient(#566690,#262c48);border:3px solid #141a30;border-radius:4px 4px 0 0}
+.sand{background:linear-gradient(#f2d58a,#c99a4c);border:3px solid #8a6528}
+.pot{background:#555;border-radius:0 0 30px 30px;border:3px solid #222}
+.pm{filter:drop-shadow(0 0 10px #ffe066)}
+.tree{background:linear-gradient(90deg,#6b4423,#8d5a2b,#6b4423);border:3px solid #3e2713;border-radius:6px 6px 0 0}
+.mush{background:#e63946;border-radius:40px 40px 0 0;border:3px solid #fff}
+.ice{background:linear-gradient(#e0fbfc,#98d8ef);border:3px solid #5aa9c9}
+.boat{background:#8b5a2b;border-radius:0 0 40px 40px;border:3px solid #4a2f14}
+.hidden{display:none!important}
+.btn{background:linear-gradient(#ff4d5a,#e63946);color:#fff;border:0;padding:12px 32px;font-size:1.2rem;font-weight:700;border-radius:50px;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+
+/* Stage 28 : Les Abysses */
+#sea{position:absolute;left:47200px;top:0;width:28000px;height:640px;background:linear-gradient(#2b0a3d,#6a4c93 150px,#3aa7d8 150px,#0b5c93 45%,#04223f)}
+#sea::after{content:"";position:absolute;left:0;right:0;top:142px;height:16px;background:radial-gradient(circle at 12px 16px,#fffa 0 7px,transparent 8px) 0 0/24px 16px repeat-x;animation:wv 2s linear infinite}
+@keyframes wv{to{background-position:24px 0}}
+.seabed{position:absolute;left:47200px;top:562px;width:28000px;height:78px;background:linear-gradient(#f2d58a,#c99a4c);border-top:4px solid #8a6528}
+.cliff{position:absolute;left:47140px;top:150px;width:60px;height:420px;z-index:2}
+.sw{position:absolute;text-align:center}
+.sh{font-size:34px;line-height:30px}.pf{font-size:30px;line-height:30px}.sf{font-size:20px;line-height:22px}.bb{font-size:26px;line-height:28px;animation:bob 1s ease-in-out infinite alternate}
+.rk{background:linear-gradient(90deg,#5c677d,#8d99ae,#5c677d);border:3px solid #2b2d42;border-radius:12px 12px 0 0}
+.ic{background:linear-gradient(#e0fbfc,#98d8ef);border:3px solid #5aa9c9;border-radius:0 0 14px 14px}
+.spk{background:#ef476f;clip-path:polygon(0 100%,17% 0,33% 100%,50% 0,66% 100%,83% 0,100% 100%)}
+.cur{background:#7ae7ff2e;border:2px dashed #7ae7ff88;color:#fff8;font-size:22px;line-height:26px;overflow:hidden;word-break:break-all}
+.orc{font-size:56px;line-height:40px;filter:grayscale(1) contrast(2)}.mn{font-size:30px;line-height:30px}
+#air{position:fixed;bottom:52px;left:50%;transform:translateX(-50%);width:260px;background:#0009;border-radius:20px;padding:5px 12px;font-weight:700;z-index:20;font-size:.85rem}
+#air div{height:10px;background:#fff3;border-radius:6px;margin-top:3px;overflow:hidden}
+#airb{height:100%;width:100%;background:#4cc9f0}
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div>Vies : <span id="lives"></span></div>
+  <div class="pill" id="stageName"></div>
+  <div>Score : <span id="score">0</span></div>
+</div>
+<div id="toast"></div>
+<div id="air" class="hidden">🫧 Air<div><div id="airb"></div></div></div>
+<div class="keys" id="keys"><kbd>←</kbd> <kbd>→</kbd> courir &nbsp;|&nbsp; <kbd>↑</kbd> / <kbd>Espace</kbd> sauter, écraser, cogner les blocs [?]</div>
+
+<!-- LA PAGE EST LE TERRAIN : chaque balise ci-dessous est un élément de gameplay -->
+<div id="world">
+  <div id="sea"></div><div class="seabed"></div>
+  <!-- Séparation des stages : une <section> par stage -->
+  <section class="zone" style="left:0px;width:1458px;background:#ffffff00"></section>
+  <section class="zone" style="left:1458px;width:1472px;background:#4cc9f026"></section>
+  <section class="zone" style="left:2930px;width:1490px;background:#ffd16026"></section>
+  <section class="zone" style="left:4420px;width:1480px;background:#80ed9926"></section>
+  <section class="zone" style="left:5900px;width:1430px;background:#c77dff26"></section>
+  <section class="zone" style="left:7330px;width:1630px;background:#ff6b6b26"></section>
+  <section class="zone" style="left:8960px;width:1464px;background:#f7258526"></section>
+  <section class="zone" style="left:10424px;width:1376px;background:#ffffff1a"></section>
+  <section class="zone" style="left:11800px;width:1370px;background:#8338ec30"></section>
+  <section class="zone" style="left:13170px;width:1300px;background:#fb560130"></section>
+  <section class="zone" style="left:14470px;width:1930px;background:#d9042938"></section>
+  <section class="zone" style="left:16400px;width:2000px;background:#a8dadc30"></section>
+  <section class="zone" style="left:18400px;width:1600px;background:#2a9d3a30"></section>
+  <section class="zone" style="left:20000px;width:1600px;background:#4cc9f030"></section>
+  <section class="zone" style="left:21600px;width:2100px;background:#d9042940"></section>
+  <section class="zone" style="left:23700px;width:1600px;background:#9b5de540"></section>
+  <section class="zone" style="left:25300px;width:1600px;background:#e0fbfc40"></section>
+  <section class="zone" style="left:26900px;width:2100px;background:#00000066"></section>
+  <section class="zone" style="left:29000px;width:1800px;background:#f4a26140"></section>
+  <section class="zone" style="left:30800px;width:1800px;background:#e6394640"></section>
+  <section class="zone" style="left:32600px;width:2360px;background:#00000070"></section>
+  <section class="zone" style="left:34960px;width:2000px;background:#3a506b77"></section>
+  <section class="zone" style="left:36960px;width:2000px;background:#f2c14e77"></section>
+  <section class="zone" style="left:38960px;width:2140px;background:#e6394677"></section>
+  <section class="zone" style="left:41100px;width:2000px;background:#2d9d3a77"></section>
+  <section class="zone" style="left:43100px;width:2000px;background:#cdeefd88"></section>
+  <section class="zone" style="left:45100px;width:2100px;background:#1d7fbf77"></section>
+  <section class="zone" style="left:47200px;width:4000px;background:#00000000"></section>
+  <section class="zone" style="left:51200px;width:4000px;background:#00000000"></section><section class="zone" style="left:55200px;width:4000px;background:#00000000"></section><section class="zone" style="left:59200px;width:4000px;background:#00000000"></section><section class="zone" style="left:63200px;width:4000px;background:#00000000"></section><section class="zone" style="left:67200px;width:4000px;background:#00000000"></section><section class="zone" style="left:71200px;width:4000px;background:#00000000"></section>
+  <h1>🐧 Le pingouin prend la page !</h1>
+  <p>Avance vers la droite, saute de balise en balise et évite les trous d'eau : le drapeau 🏁 t'attend tout au bout !</p>
+
+  <ul>
+    <li class="s" id="a2" style="left:560px;top:470px;width:180px"></li>
+    <li class="s" id="b1" style="left:1520px;top:450px;width:150px"></li>
+    <li class="s" id="b3" style="left:2000px;top:460px;width:150px"></li>
+    <li class="s" id="b4" style="left:2300px;top:460px;width:150px"></li>
+    <li class="s" id="b6" style="left:2750px;top:460px;width:150px"></li>
+  </ul>
+
+  <form onsubmit="return false">
+    <input class="s" id="d1" readonly tabindex="-1" value="" style="left:4450px;top:450px;width:150px">
+    <label class="s" id="d2" style="left:4650px;top:450px;width:110px"></label>
+    <textarea class="s" id="d3" readonly tabindex="-1" style="left:4860px;top:400px;width:170px"></textarea>
+    <input class="s" id="d5" readonly tabindex="-1" value="" style="left:5290px;top:450px;width:110px">
+    <label class="s" id="d6" style="left:5530px;top:400px;width:150px"></label>
+  </form>
+
+  <p class="s" id="a1" style="left:280px;top:470px;width:200px"></p>
+  <button class="s" id="a3" type="button" tabindex="-1" style="left:820px;top:470px;width:160px"></button>
+  <p class="s" id="a4" style="left:1250px;top:470px;width:200px"></p>
+  <nav class="s" id="b2" style="left:1740px;top:380px;width:200px"></nav>
+  <p class="s" id="b5" style="left:2520px;top:400px;width:170px"></p>
+  <article class="s wall" id="c1" style="left:3200px;top:470px;width:56px;height:90px"></article>
+  <aside class="s" id="c2" style="left:3380px;top:450px;width:150px"></aside>
+  <article class="s" id="c3" style="left:3620px;top:350px;width:170px"></article>
+  <section class="s" id="c4" style="left:3860px;top:450px;width:110px"></section>
+  <article class="s wall" id="c5" style="left:4100px;top:470px;width:56px;height:90px"></article>
+  <p class="s" id="c6" style="left:4250px;top:450px;width:150px"></p>
+  <button class="s" id="d4" type="button" tabindex="-1" style="left:5090px;top:340px;width:140px"></button>
+  <button class="s" id="d7" type="button" tabindex="-1" style="left:5740px;top:340px;width:140px"></button>
+  <aside class="s wall" id="d8" style="left:4950px;top:470px;width:56px;height:90px"></aside>
+  <h2 class="s" id="e1" style="left:5930px;top:450px;width:100px"></h2>
+  <h3 class="s" id="e2" style="left:6200px;top:450px;width:120px"></h3>
+  <header class="s" id="e3" style="left:6400px;top:380px;width:150px"></header>
+  <h2 class="s" id="e4" style="left:6620px;top:320px;width:110px"></h2>
+  <span class="s" id="e5" style="left:6800px;top:400px;width:110px"></span>
+  <p class="s" id="e6" style="left:6980px;top:330px;width:120px"></p>
+  <article class="s wall" id="e7" style="left:6350px;top:470px;width:56px;height:90px"></article>
+  <footer class="s" id="g1" data-cp style="left:0px;top:560px;width:1050px;height:80px"></footer>
+  <footer class="s" id="g2" data-cp style="left:1130px;top:560px;width:920px;height:80px"></footer>
+  <footer class="s" id="g3" data-cp style="left:2160px;top:560px;width:840px;height:80px"></footer>
+  <footer class="s" id="g4" data-cp style="left:3130px;top:560px;width:720px;height:80px"></footer>
+  <footer class="s" id="g5" data-cp style="left:3990px;top:560px;width:640px;height:80px"></footer>
+  <footer class="s" id="g6" data-cp style="left:4770px;top:560px;width:560px;height:80px"></footer>
+  <footer class="s" id="g7" data-cp style="left:5470px;top:560px;width:500px;height:80px"></footer>
+  <footer class="s" id="g8" data-cp style="left:6110px;top:560px;width:590px;height:80px"></footer>
+  <footer class="s" id="g9" data-cp style="left:6840px;top:560px;width:560px;height:80px"></footer>
+
+  <button class="s blk" type="button" tabindex="-1" data-on="a2" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="b5" data-reward="gold">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="c3" data-reward="gold">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="d6" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="e3" data-reward="heart">?</button>
+
+  <span class="crab" data-on="g1" data-from="450" data-to="950">🦀</span>
+  <span class="crab" data-on="g2" data-from="1500" data-to="1800">🦀</span>
+  <span class="crab" data-on="g3" data-from="2400" data-to="2850">🦀</span>
+  <span class="crab" data-on="g4" data-from="3400" data-to="3700">🦀</span>
+  <span class="crab" data-on="g5" data-from="4150" data-to="4550">🦀</span>
+  <span class="crab" data-on="g6" data-from="5050" data-to="5250">🦀</span>
+  <span class="crab" data-on="g7" data-from="5550" data-to="5900">🦀</span>
+  <span class="crab" data-on="g8" data-from="6200" data-to="6600">🦀</span>
+  <span class="crab" data-on="g9" data-from="6900" data-to="7100">🦀</span>
+
+  <span class="spike" data-on="g2" data-at="770"></span>
+  <span class="spike" data-on="g3" data-at="490"></span>
+  <span class="spike" data-on="g4" data-at="370"></span>
+  <span class="spike" data-on="g5" data-at="310"></span>
+  <span class="spike" data-on="g5" data-at="530"></span>
+  <span class="spike" data-on="g6" data-at="110"></span>
+  <span class="spike" data-on="g7" data-at="230"></span>
+  <span class="spike" data-on="g8" data-at="190"></span>
+  <span class="spike" data-on="g8" data-at="450"></span>
+  <span class="spike" data-on="g9" data-at="160"></span>
+
+  <div class="banner" style="left:40px">Stage 1/34 : Le pied de page (facile)</div>
+  <div class="banner" style="left:1483px">Stage 2/34 : Le menu &lt;nav&gt;</div>
+  <div class="banner" style="left:2955px">Stage 3/34 : Les &lt;article&gt;</div>
+  <div class="banner" style="left:4445px">Stage 4/34 : Le formulaire</div>
+  <div class="banner" style="left:5925px">Stage 5/34 : Le sommet de l'en-tête</div>
+
+  <!-- Stages 6 à 8 -->
+  <blockquote class="s" id="f1" style="left:7420px;top:450px;width:120px"></blockquote>
+  <pre class="s" id="f2" style="left:7700px;top:450px;width:160px"></pre>
+  <figure class="s" id="f3" style="left:7960px;top:380px;width:160px"></figure>
+  <ol class="s" id="f4" style="left:8130px;top:450px;width:110px"></ol>
+  <code class="s" id="f5" style="left:8330px;top:400px;width:150px"></code>
+  <blockquote class="s" id="f6" style="left:8560px;top:340px;width:150px"></blockquote>
+  <pre class="s" id="f7" style="left:8790px;top:450px;width:120px"></pre>
+  <figure class="s wall" id="w1" style="left:8620px;top:470px;width:56px;height:90px"></figure>
+  <mark class="s" id="h1" style="left:9000px;top:450px;width:120px"></mark>
+  <em class="s" id="h2" style="left:9230px;top:400px;width:140px"></em>
+  <strong class="s" id="h3" style="left:9460px;top:450px;width:130px"></strong>
+  <kbd class="s" id="h4" style="left:9720px;top:400px;width:130px"></kbd>
+  <small class="s" id="h5" style="left:9940px;top:340px;width:140px"></small>
+  <code class="s" id="h6" style="left:10170px;top:450px;width:120px"></code>
+  <strong class="s wall" id="w2" style="left:9160px;top:470px;width:56px;height:90px"></strong>
+  <em class="s wall" id="w3" style="left:10040px;top:470px;width:56px;height:90px"></em>
+  <main class="s" id="i1" style="left:10450px;top:450px;width:130px"></main>
+  <address class="s" id="i2" style="left:10650px;top:390px;width:140px"></address>
+  <section class="s" id="i3" style="left:10850px;top:450px;width:110px"></section>
+  <pre class="s" id="i4" style="left:11060px;top:400px;width:140px"></pre>
+  <figure class="s" id="i5" style="left:11270px;top:340px;width:140px"></figure>
+  <aside class="s" id="i6" style="left:11460px;top:400px;width:130px"></aside>
+  <main class="s wall" id="w4" style="left:10360px;top:470px;width:56px;height:90px"></main>
+  <address class="s wall" id="w5" style="left:11000px;top:470px;width:56px;height:90px"></address>
+  <aside class="s wall" id="w6" style="left:11400px;top:470px;width:56px;height:90px"></aside>
+  <button class="s" id="igloo" type="button" tabindex="-1" style="left:47140px;top:470px;width:50px">🏠</button>
+  <footer class="s" id="g10" data-cp style="left:7540px;top:560px;width:560px;height:80px"></footer>
+  <footer class="s" id="g11" data-cp style="left:8250px;top:560px;width:550px;height:80px"></footer>
+  <footer class="s" id="g12" data-cp style="left:8950px;top:560px;width:550px;height:80px"></footer>
+  <footer class="s" id="g13" data-cp style="left:9650px;top:560px;width:500px;height:80px"></footer>
+  <footer class="s" id="g14" data-cp style="left:10300px;top:560px;width:500px;height:80px"></footer>
+  <footer class="s" id="g15" data-cp style="left:10950px;top:560px;width:950px;height:80px"></footer>
+  <button class="s blk" type="button" tabindex="-1" data-on="f3" data-reward="gold">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="h5" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="i2" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="i5" data-reward="gold">?</button>
+  <span class="crab" data-on="g10" data-from="7600" data-to="8050">🦀</span>
+  <span class="crab" data-on="g11" data-from="8300" data-to="8580">🦀</span>
+  <span class="crab" data-on="g12" data-from="9250" data-to="9450">🦀</span>
+  <span class="crab" data-on="g13" data-from="9700" data-to="9980">🦀</span>
+  <span class="crab" data-on="g14" data-from="10550" data-to="10780">🦀</span>
+  <span class="crab" data-on="g15" data-from="11080" data-to="11380">🦀</span>
+  <span class="crab" data-on="g15" data-from="11480" data-to="11600">🦀</span>
+  <span class="spike" data-on="g10" data-at="440"></span>
+  <span class="spike" data-on="g11" data-at="230"></span>
+  <span class="spike" data-on="g12" data-at="380"></span>
+  <span class="spike" data-on="g13" data-at="230"></span>
+  <span class="spike" data-on="g14" data-at="300"></span>
+  <span class="spike" data-on="g15" data-at="170"></span>
+  <span class="spike" data-on="g15" data-at="380"></span>
+  <span class="spike" data-on="g15" data-at="570"></span>
+  <div class="banner" style="left:7355px">Stage 6/34 : Le contenu</div>
+  <div class="banner" style="left:8985px">Stage 7/34 : Le texte stylé</div>
+  <div class="banner" style="left:10449px">Stage 8/34 : Le code source</div>
+
+
+  <!-- Drapeaux entre les stages : les toucher emmène Ping'u au stage suivant -->
+  <div class="gate" style="left:1458px"></div><div class="gate-flag" style="left:1466px"></div><div class="gate-label" style="left:1392px">Stage 1 ✔</div>
+  <div class="gate" style="left:2930px"></div><div class="gate-flag" style="left:2938px"></div><div class="gate-label" style="left:2864px">Stage 2 ✔</div>
+  <div class="gate" style="left:4420px"></div><div class="gate-flag" style="left:4428px"></div><div class="gate-label" style="left:4354px">Stage 3 ✔</div>
+  <div class="gate" style="left:5900px"></div><div class="gate-flag" style="left:5908px"></div><div class="gate-label" style="left:5834px">Stage 4 ✔</div>
+  <div class="gate" style="left:7330px"></div><div class="gate-flag" style="left:7338px"></div><div class="gate-label" style="left:7264px">Stage 5 ✔</div>
+  <div class="gate" style="left:8960px"></div><div class="gate-flag" style="left:8968px"></div><div class="gate-label" style="left:8894px">Stage 6 ✔</div>
+  <div class="gate" style="left:10424px"></div><div class="gate-flag" style="left:10432px"></div><div class="gate-label" style="left:10358px">Stage 7 ✔</div>
+
+  <!-- Stages 9 à 11 : plus difficiles, avec des singes -->
+  <div class="s" id="j1" style="left:12150px;top:450px;width:120px"></div>
+  <div class="s" id="j2" style="left:12360px;top:380px;width:120px"></div>
+  <div class="s" id="j3" style="left:12540px;top:450px;width:100px"></div>
+  <article class="s wall" id="j4" style="left:12760px;top:470px;width:56px;height:90px"></article>
+  <div class="s" id="j5" style="left:12900px;top:400px;width:110px"></div>
+  <div class="s" id="j6" style="left:13030px;top:450px;width:110px"></div>
+  <div class="s" id="k1" style="left:13480px;top:450px;width:100px"></div>
+  <div class="s" id="k2" style="left:13640px;top:390px;width:100px"></div>
+  <div class="s" id="k3" style="left:13780px;top:450px;width:100px"></div>
+  <aside class="s wall" id="k4" style="left:13990px;top:470px;width:56px;height:90px"></aside>
+  <div class="s" id="k5" style="left:14120px;top:400px;width:100px"></div>
+  <div class="s" id="k6" style="left:14260px;top:340px;width:100px"></div>
+  <div class="s" id="k7" style="left:14370px;top:450px;width:80px"></div>
+  <div class="s" id="m1" style="left:14760px;top:450px;width:100px"></div>
+  <div class="s" id="m2" style="left:14920px;top:380px;width:100px"></div>
+  <div class="s" id="m3" style="left:15110px;top:450px;width:100px"></div>
+  <aside class="s wall" id="m4" style="left:15360px;top:470px;width:56px;height:90px"></aside>
+  <aside class="s wall" id="m5" style="left:15560px;top:470px;width:56px;height:90px"></aside>
+  <div class="s" id="m6" style="left:15470px;top:380px;width:90px"></div>
+  <div class="s" id="m7" style="left:15700px;top:430px;width:110px"></div>
+  <div class="s" id="m8" style="left:15880px;top:350px;width:110px"></div>
+  <footer class="s" id="g16" data-cp style="left:12040px;top:560px;width:520px;height:80px"></footer>
+  <footer class="s" id="g17" data-cp style="left:12710px;top:560px;width:490px;height:80px"></footer>
+  <footer class="s" id="g18" data-cp style="left:13360px;top:560px;width:440px;height:80px"></footer>
+  <footer class="s" id="g19" data-cp style="left:13960px;top:560px;width:540px;height:80px"></footer>
+  <footer class="s" id="g20" data-cp style="left:14660px;top:560px;width:490px;height:80px"></footer>
+  <footer class="s" id="g21" data-cp style="left:15310px;top:560px;width:1090px;height:80px"></footer>
+  <button class="s blk" type="button" tabindex="-1" data-on="j2" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="k6" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="m2" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="m8" data-reward="gold">?</button>
+  <span class="crab" data-on="g18" data-from="13420" data-to="13700">🦀</span>
+  <span class="crab" data-on="g21" data-from="16000" data-to="16260">🦀</span>
+  <span class="monkey" data-on="g8" data-from="6420" data-to="6690">🐒</span>
+  <span class="monkey" data-on="g12" data-from="9240" data-to="9490">🐒</span>
+  <span class="monkey" data-on="g14" data-from="10520" data-to="10780">🐒</span>
+  <span class="monkey" data-on="g16" data-from="12100" data-to="12520">🐒</span>
+  <span class="monkey" data-on="g17" data-from="12860" data-to="13150">🐒</span>
+  <span class="monkey" data-on="g19" data-from="14080" data-to="14400">🐒</span>
+  <span class="monkey" data-on="g20" data-from="14800" data-to="15120">🐒</span>
+  <span class="monkey" data-on="g21" data-from="15425" data-to="15555">🐒</span>
+  <span class="monkey" data-on="g21" data-from="15640" data-to="15960">🐒</span>
+  <span class="spike" data-on="g16" data-at="290"></span>
+  <span class="spike" data-on="g16" data-at="430"></span>
+  <span class="spike" data-on="g17" data-at="230"></span>
+  <span class="spike" data-on="g17" data-at="390"></span>
+  <span class="spike" data-on="g18" data-at="200"></span>
+  <span class="spike" data-on="g18" data-at="340"></span>
+  <span class="spike" data-on="g19" data-at="220"></span>
+  <span class="spike" data-on="g19" data-at="300"></span>
+  <span class="spike" data-on="g19" data-at="380"></span>
+  <span class="spike" data-on="g20" data-at="200"></span>
+  <span class="spike" data-on="g20" data-at="380"></span>
+  <span class="spike" data-on="g21" data-at="350"></span>
+  <span class="spike" data-on="g21" data-at="450"></span>
+  <span class="spike" data-on="g21" data-at="650"></span>
+  <span class="spike" data-on="g21" data-at="750"></span>
+  <span class="spike" data-on="g21" data-at="910"></span>
+  <div class="banner" style="left:11825px">Stage 9/34 : La forêt des singes 🐒</div>
+  <div class="banner" style="left:13195px">Stage 10/34 : Les pics fous</div>
+  <div class="banner" style="left:14495px">Stage 11/34 : Le château final</div>
+  <div class="gate" style="left:11800px"></div><div class="gate-flag" style="left:11808px"></div><div class="gate-label" style="left:11734px">Stage 8 ✔</div>
+  <div class="gate" style="left:13170px"></div><div class="gate-flag" style="left:13178px"></div><div class="gate-label" style="left:13104px">Stage 9 ✔</div>
+  <div class="gate" style="left:14470px"></div><div class="gate-flag" style="left:14478px"></div><div class="gate-label" style="left:14404px">Stage 10 ✔</div>
+
+  <!-- Point final : le drapeau -->
+  <div class="flag-pole"></div><div class="flag-ball"></div><div class="flag-cloth"></div>
+  <div class="banner" style="left:46640px;top:230px">🏁 Arrivée : touche le drapeau !</div>
+
+
+  <!-- Stage 12 -->
+  <div class="s" id="n1" style="left:16600px;top:450px;width:100px"></div>
+  <div class="s" id="n2" style="left:16780px;top:380px;width:100px"></div>
+  <div class="s" id="n3" style="left:16950px;top:320px;width:100px"></div>
+  <article class="s wall" id="n4" style="left:17120px;top:470px;width:56px;height:90px"></article>
+  <div class="s" id="n5" style="left:17300px;top:430px;width:110px"></div>
+  <div class="s" id="n6" style="left:17500px;top:380px;width:100px"></div>
+  <div class="s" id="n7" style="left:17680px;top:450px;width:100px"></div>
+  <div class="s" id="n8" style="left:17850px;top:340px;width:110px"></div>
+  <article class="s wall" id="n9" style="left:17980px;top:470px;width:56px;height:90px"></article>
+  <div class="s" id="n10" style="left:18120px;top:430px;width:80px"></div>
+  <footer class="s" id="g22" data-cp style="left:16560px;top:560px;width:760px;height:80px"></footer>
+  <footer class="s" id="g23" data-cp style="left:17440px;top:560px;width:640px;height:80px"></footer>
+  <footer class="s" id="g24" data-cp style="left:18200px;top:560px;width:200px;height:80px"></footer>
+  <button class="s blk" type="button" tabindex="-1" data-on="n3" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="n8" data-reward="gold">?</button>
+  <span class="crab" data-on="g22" data-from="16700" data-to="17100">🦀</span>
+  <span class="crab" data-on="g23" data-from="17500" data-to="17900">🦀</span>
+  <span class="monkey" data-on="g22" data-from="16620" data-to="17050">🐒</span>
+  <span class="monkey" data-on="g23" data-from="17520" data-to="17900">🐒</span>
+  <span class="spike" data-on="g22" data-at="240"></span>
+  <span class="spike" data-on="g22" data-at="700"></span>
+  <span class="spike" data-on="g23" data-at="160"></span>
+  <span class="spike" data-on="g23" data-at="440"></span>
+  <div class="banner" style="left:16425px">Stage 12/34 : La tempête de neige ❄️</div>
+  <div class="gate" style="left:16400px"></div><div class="gate-flag" style="left:16408px"></div><div class="gate-label" style="left:16334px">Stage 11 ✔</div>
+
+  <!-- Nouveaux ennemis : oiseaux 🦅 (vol ondulé, écrasables) -->
+  <span class="bird" data-from="3250" data-to="3550" data-y="400">🦅</span>
+  <span class="bird" data-from="6000" data-to="6300" data-y="380">🦅</span>
+  <span class="bird" data-from="7700" data-to="8000" data-y="370">🦅</span>
+  <span class="bird" data-from="9100" data-to="9400" data-y="360">🦅</span>
+  <span class="bird" data-from="10500" data-to="10800" data-y="380">🦅</span>
+  <span class="bird" data-from="12100" data-to="12500" data-y="370">🦅</span>
+  <span class="bird" data-from="13500" data-to="13800" data-y="360">🦅</span>
+  <span class="bird" data-from="14400" data-to="14800" data-y="370">🦅</span>
+  <span class="bird" data-from="15300" data-to="15700" data-y="330">🦅</span>
+  <span class="bird" data-from="16650" data-to="17050" data-y="380">🦅</span>
+  <span class="bird" data-from="17500" data-to="17900" data-y="350">🦅</span>
+
+  <!-- Nouveaux bonus : 🛡️ bouclier, ⚡ vitesse, 💖 vie -->
+  <span class="pu" data-on="c3" data-t="shield">🛡️</span>
+  <span class="pu" data-on="e4" data-t="shield">🛡️</span>
+  <span class="pu" data-on="f6" data-t="shield">🛡️</span>
+  <span class="pu" data-on="i5" data-t="shield">🛡️</span>
+  <span class="pu" data-on="k6" data-t="shield">🛡️</span>
+  <span class="pu" data-on="n2" data-t="shield">🛡️</span>
+  <span class="pu" data-on="b2" data-t="speed">⚡</span>
+  <span class="pu" data-on="d7" data-t="speed">⚡</span>
+  <span class="pu" data-on="h4" data-t="speed">⚡</span>
+  <span class="pu" data-on="j2" data-t="speed">⚡</span>
+  <span class="pu" data-on="n6" data-t="speed">⚡</span>
+  <span class="pu" data-on="e6" data-t="life">💖</span>
+  <span class="pu" data-on="k2" data-t="life">💖</span>
+  <span class="pu" data-on="n3" data-t="life">💖</span>
+
+
+  <!-- Stage 13 : Pipe Land -->
+  <div class="s pipe" id="p1" style="left:18720px;top:490px;width:70px;height:70px"></div>
+  <div class="s pipe" id="p2" style="left:18900px;top:450px;width:70px;height:110px"></div>
+  <div class="s pipe" id="p3" style="left:19080px;top:410px;width:70px;height:150px"></div>
+  <div class="s pipe" id="p4" style="left:19190px;top:490px;width:70px;height:70px"></div>
+  <div class="s pipe" id="p5" style="left:19500px;top:450px;width:70px;height:110px"></div>
+  <div class="s pipe" id="p6" style="left:19680px;top:490px;width:70px;height:70px"></div>
+  <div class="s pipe" id="p7" style="left:19850px;top:450px;width:70px;height:110px"></div>
+  <footer class="s" id="g25" data-cp style="left:18500px;top:560px;width:760px;height:80px"></footer>
+  <footer class="s" id="g26" data-cp style="left:19360px;top:560px;width:640px;height:80px"></footer>
+  <button class="s blk" type="button" tabindex="-1" data-on="p2" data-reward="gold">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="p5" data-reward="heart">?</button>
+  <span class="crab" data-on="g25" data-from="18500" data-to="18700">🦀</span>
+  <span class="crab" data-on="g26" data-from="19370" data-to="19480">🦀</span>
+  <span class="spike" data-on="g25" data-at="140"></span>
+  <span class="spike" data-on="g26" data-at="450"></span>
+  <span class="spike plant" data-on="p4" data-at="17">🌺</span>
+  <span class="spike plant" data-on="p6" data-at="17">🌺</span>
+  <span class="bird" data-from="18800" data-to="19100" data-y="340">🦅</span>
+  <span class="bird" data-from="19500" data-to="19900" data-y="360">🦅</span>
+  <span class="pu" data-on="p3" data-t="life">💖</span>
+  <span class="pu" data-on="p5" data-t="speed">⚡</span>
+  <span class="pu" data-on="p7" data-t="shield">🛡️</span>
+  <div class="banner" style="left:18425px">Stage 13/34 : Pipe Land 🟢</div>
+  <div class="gate" style="left:18400px"></div><div class="gate-flag" style="left:18408px"></div><div class="gate-label" style="left:18334px">Stage 12 ✔</div>
+
+  <!-- Stage 14 : Sky Coins (pas de sol : saute de nuage en nuage) -->
+  <div class="s cloud" id="q1" style="left:20300px;top:500px;width:110px"></div>
+  <div class="s cloud" id="q2" style="left:20480px;top:440px;width:110px"></div>
+  <div class="s cloud" id="q3" style="left:20650px;top:380px;width:110px"></div>
+  <div class="s cloud" id="q4" style="left:20830px;top:330px;width:110px"></div>
+  <div class="s cloud" id="q5" style="left:21010px;top:400px;width:110px"></div>
+  <div class="s cloud" id="q6" style="left:21170px;top:470px;width:100px"></div>
+  <div class="s cloud" id="q7" style="left:21330px;top:410px;width:100px"></div>
+  <footer class="s" id="g27" data-cp style="left:20040px;top:560px;width:200px;height:80px"></footer>
+  <footer class="s" id="g28" data-cp style="left:21440px;top:560px;width:260px;height:80px"></footer>
+  <button class="s blk" type="button" tabindex="-1" data-on="q4" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="q2" data-reward="gold">?</button>
+  <span class="bird" data-from="20450" data-to="20750" data-y="300">🦅</span>
+  <span class="bird" data-from="20900" data-to="21300" data-y="300">🦅</span>
+  <span class="pu" data-on="q3" data-t="shield">🛡️</span>
+  <span class="pu" data-on="q6" data-t="speed">⚡</span>
+  <div class="banner" style="left:20025px">Stage 14/34 : Sky Coins ☁️</div>
+  <div class="gate" style="left:20000px"></div><div class="gate-flag" style="left:20008px"></div><div class="gate-label" style="left:19934px">Stage 13 ✔</div>
+
+  <!-- Stage 15 : Bowser's Castle + escalier final -->
+  <div class="s" id="r1" style="left:22000px;top:450px;width:120px"></div>
+  <div class="s" id="r2" style="left:22250px;top:390px;width:120px"></div>
+  <div class="s" id="r3" style="left:22500px;top:450px;width:120px"></div>
+  <div class="s" id="r4" style="left:22700px;top:400px;width:120px"></div>
+  <div class="s" id="t1" style="left:22900px;top:520px;width:56px;height:40px"></div>
+  <div class="s" id="t2" style="left:22956px;top:480px;width:56px;height:80px"></div>
+  <div class="s" id="t3" style="left:23012px;top:440px;width:56px;height:120px"></div>
+  <div class="s" id="t4" style="left:23068px;top:400px;width:56px;height:160px"></div>
+  <div class="s" id="t5" style="left:23124px;top:360px;width:56px;height:200px"></div>
+  <div class="s" id="t6" style="left:23180px;top:400px;width:56px;height:160px"></div>
+  <div class="s" id="t7" style="left:23236px;top:440px;width:56px;height:120px"></div>
+  <div class="s" id="t8" style="left:23292px;top:480px;width:56px;height:80px"></div>
+  <div class="s" id="t9" style="left:23348px;top:520px;width:56px;height:40px"></div>
+  <footer class="s" id="g29" data-cp style="left:21780px;top:560px;width:1920px;height:80px"></footer>
+  <button class="s blk" type="button" tabindex="-1" data-on="r2" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="r4" data-reward="gold">?</button>
+  <span class="crab" data-on="g29" data-from="21900" data-to="22250">🦀</span>
+  <span class="crab" data-on="g29" data-from="22300" data-to="22650">🦀</span>
+  <span class="crab" data-on="g29" data-from="22700" data-to="22880">🦀</span>
+  <span class="monkey" data-on="g29" data-from="22050" data-to="22400">🐒</span>
+  <span class="monkey" data-on="g29" data-from="22450" data-to="22800">🐒</span>
+  <span class="spike" data-on="g29" data-at="320"></span>
+  <span class="spike" data-on="g29" data-at="560"></span>
+  <span class="spike" data-on="g29" data-at="800"></span>
+  <span class="spike" data-on="g29" data-at="1000"></span>
+  <span class="pu" data-on="r3" data-t="shield">🛡️</span>
+  <div class="banner" style="left:21625px">Stage 15/34 : Bowser's Castle 🏰</div>
+  <div class="gate" style="left:21600px"></div><div class="gate-flag" style="left:21608px"></div><div class="gate-label" style="left:21534px">Stage 14 ✔</div>
+
+
+  <!-- Stage 16 : Poison Mushrooms (Lost Levels) -->
+  <div class="gate" style="left:23700px"></div><div class="gate-flag" style="left:23708px"></div><div class="gate-label" style="left:23634px">Stage 15 ✔</div>
+  <div class="banner" style="left:23725px">Stage 16/34 : Poison Mushrooms 🍄☠️</div>
+  <div class="s" id="u1" style="left:23900px;top:450px;width:120px"></div>
+  <div class="s" id="u2" style="left:24080px;top:400px;width:100px"></div>
+  <div class="s" id="u3" style="left:24240px;top:450px;width:100px"></div>
+  <div class="s" id="u4" style="left:24400px;top:380px;width:110px"></div>
+  <div class="s" id="u5" style="left:24560px;top:450px;width:70px"></div>
+  <footer class="s" id="g30" data-cp style="left:23740px;top:560px;width:900px;height:80px"></footer>
+  <footer class="s" id="g31" data-cp style="left:24740px;top:560px;width:700px;height:80px"></footer>
+  <button class="s blk" type="button" tabindex="-1" data-on="u2" data-reward="poison">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="u4" data-reward="heart">?</button>
+  <span class="crab" data-on="g30" data-from="23850" data-to="24100">🦀</span>
+  <span class="crab" data-on="g30" data-from="24300" data-to="24550">🦀</span>
+  <span class="crab" data-on="g31" data-from="24800" data-to="25100">🦀</span>
+  <span class="monkey" data-on="g31" data-from="24850" data-to="25200">🐒</span>
+  <span class="spike" data-on="g30" data-at="350"></span>
+  <span class="spike" data-on="g30" data-at="600"></span>
+  <span class="spike" data-on="g31" data-at="200"></span>
+  <span class="spike" data-on="g31" data-at="350"></span>
+  <span class="bird" data-from="23900" data-to="24300" data-y="340">🦅</span>
+  <span class="bird" data-from="24800" data-to="25200" data-y="330">🦅</span>
+  <span class="pu" data-on="u1" data-t="poison">🍄</span>
+  <span class="pu" data-on="u2" data-t="life">🍄</span>
+  <span class="pu" data-on="u3" data-t="poison">🍄</span>
+  <span class="pu" data-on="u4" data-t="shield">🛡️</span>
+  <span class="pu" data-on="u5" data-t="poison">🍄</span>
+
+  <!-- Stage 17 : Wind World (Lost Levels) -->
+  <div class="gate" style="left:25300px"></div><div class="gate-flag" style="left:25308px"></div><div class="gate-label" style="left:25234px">Stage 16 ✔</div>
+  <div class="banner" style="left:25325px">Stage 17/34 : Wind World 🌬️</div>
+  <div class="s" id="v1" style="left:25780px;top:460px;width:100px"></div>
+  <div class="s" id="v2" style="left:25960px;top:440px;width:90px"></div>
+  <div class="s" id="v3" style="left:26400px;top:450px;width:70px"></div>
+  <div class="s" id="v4" style="left:26560px;top:400px;width:100px"></div>
+  <footer class="s" id="g32" data-cp style="left:25520px;top:560px;width:400px;height:80px"></footer>
+  <footer class="s" id="g33" data-cp style="left:26010px;top:560px;width:380px;height:80px"></footer>
+  <footer class="s" id="g34" data-cp style="left:26480px;top:560px;width:420px;height:80px"></footer>
+  <article class="s wall" id="v5" style="left:25700px;top:470px;width:56px;height:90px"></article>
+  <button class="s blk" type="button" tabindex="-1" data-on="v2" data-reward="heart">?</button>
+  <span class="crab" data-on="g32" data-from="25540" data-to="25690">🦀</span>
+  <span class="crab" data-on="g33" data-from="26030" data-to="26150">🦀</span>
+  <span class="crab" data-on="g34" data-from="26520" data-to="26800">🦀</span>
+  <span class="spike" data-on="g32" data-at="300"></span>
+  <span class="spike" data-on="g33" data-at="300"></span>
+  <span class="spike" data-on="g34" data-at="200"></span>
+  <span class="bird" data-from="25600" data-to="25900" data-y="380">🦅</span>
+  <span class="bird" data-from="26050" data-to="26400" data-y="360">🦅</span>
+  <span class="bird" data-from="26500" data-to="26850" data-y="380">🦅</span>
+  <span class="pu" data-on="v3" data-t="shield">🛡️</span>
+  <span class="pu" data-on="v1" data-t="speed">⚡</span>
+  <span class="pu" data-on="v4" data-t="speed">⚡</span>
+
+  <!-- Stage 18 : Hidden Castle D (Lost Levels, brutal) -->
+  <div class="gate" style="left:26900px"></div><div class="gate-flag" style="left:26908px"></div><div class="gate-label" style="left:26834px">Stage 17 ✔</div>
+  <div class="banner" style="left:26925px">Stage 18/34 : Hidden Castle D ☠️</div>
+  <div class="s" id="y1" style="left:27100px;top:450px;width:90px"></div>
+  <div class="s" id="y2" style="left:27350px;top:380px;width:80px"></div>
+  <div class="s" id="y3" style="left:27550px;top:430px;width:80px"></div>
+  <footer class="s" id="g35" data-cp style="left:26920px;top:560px;width:800px;height:80px"></footer>
+  <footer class="s" id="g36" data-cp style="left:27810px;top:560px;width:260px;height:80px"></footer>
+  <footer class="s" id="g37" data-cp style="left:28160px;top:560px;width:220px;height:80px"></footer>
+  <footer class="s" id="g38" data-cp style="left:28470px;top:560px;width:280px;height:80px"></footer>
+  <footer class="s" id="g39" data-cp style="left:28840px;top:560px;width:160px;height:80px"></footer>
+  <button class="s blk" type="button" tabindex="-1" data-on="y2" data-reward="poison">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="y3" data-reward="heart">?</button>
+  <span class="crab" data-on="g35" data-from="26990" data-to="27250">🦀</span>
+  <span class="crab" data-on="g35" data-from="27300" data-to="27600">🦀</span>
+  <span class="monkey" data-on="g35" data-from="27000" data-to="27300">🐒</span>
+  <span class="monkey" data-on="g35" data-from="27400" data-to="27700">🐒</span>
+  <span class="monkey" data-on="g36" data-from="27850" data-to="28030">🐒</span>
+  <span class="crab" data-on="g37" data-from="28170" data-to="28370">🦀</span>
+  <span class="monkey" data-on="g38" data-from="28480" data-to="28740">🐒</span>
+  <span class="spike" data-on="g35" data-at="300"></span>
+  <span class="spike" data-on="g35" data-at="500"></span>
+  <span class="spike" data-on="g35" data-at="650"></span>
+  <span class="spike" data-on="g36" data-at="100"></span>
+  <span class="spike" data-on="g36" data-at="180"></span>
+  <span class="spike" data-on="g37" data-at="100"></span>
+  <span class="spike" data-on="g38" data-at="120"></span>
+  <span class="spike" data-on="g38" data-at="200"></span>
+  <span class="bird" data-from="27050" data-to="27500" data-y="340">🦅</span>
+  <span class="bird" data-from="27500" data-to="27700" data-y="330">🦅</span>
+  <span class="pu" data-on="y1" data-t="poison">🍄</span>
+  <span class="pu" data-on="y3" data-t="life">🍄</span>
+
+
+  <!-- Stage 19 : Staircase Valley -->
+  <div class="gate" style="left:29000px"></div><div class="gate-flag" style="left:29008px"></div><div class="gate-label" style="left:28934px">Stage 18 ✔</div>
+  <div class="banner" style="left:29025px">Stage 19/34 : Staircase Valley 🪜</div>
+  <footer class="s" id="g40" data-cp style="left:29040px;top:560px;width:1860px;height:80px"></footer>
+  <div class="s" id="z1" style="left:29300px;top:520px;width:56px;height:40px"></div>
+  <div class="s" id="z2" style="left:29356px;top:480px;width:56px;height:80px"></div>
+  <div class="s" id="z3" style="left:29412px;top:440px;width:56px;height:120px"></div>
+  <div class="s" id="z4" style="left:29468px;top:400px;width:56px;height:160px"></div>
+  <div class="s" id="z5" style="left:29524px;top:360px;width:56px;height:200px"></div>
+  <div class="s" id="x1" style="left:29900px;top:520px;width:56px;height:40px"></div>
+  <div class="s" id="x2" style="left:29956px;top:480px;width:56px;height:80px"></div>
+  <div class="s" id="x3" style="left:30012px;top:440px;width:56px;height:120px"></div>
+  <div class="s" id="x4" style="left:30068px;top:400px;width:56px;height:160px"></div>
+  <div class="s" id="x5" style="left:30124px;top:360px;width:56px;height:200px"></div>
+  <div class="s" id="x6" style="left:30180px;top:400px;width:56px;height:160px"></div>
+  <div class="s" id="x7" style="left:30236px;top:440px;width:56px;height:120px"></div>
+  <div class="s" id="x8" style="left:30292px;top:480px;width:56px;height:80px"></div>
+  <div class="s" id="x9" style="left:30348px;top:520px;width:56px;height:40px"></div>
+  <button class="s blk" type="button" tabindex="-1" data-on="z5" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="x5" data-reward="gold">?</button>
+  <span class="pu" data-on="z5" data-t="shield">🛡️</span>
+  <span class="crab" data-on="g40" data-from="29100" data-to="29280">🦀</span>
+  <span class="crab" data-on="g40" data-from="29620" data-to="29880">🐢</span>
+  <span class="crab" data-on="g40" data-from="30420" data-to="30780">🦀</span>
+  <span class="monkey" data-on="g40" data-from="29640" data-to="29880">🐒</span>
+  <span class="monkey" data-on="g40" data-from="30440" data-to="30780">🐒</span>
+  <span class="spike" data-on="g40" data-at="180"></span>
+  <span class="spike" data-on="g40" data-at="660"></span>
+  <span class="spike" data-on="g40" data-at="760"></span>
+  <span class="spike" data-on="g40" data-at="1410"></span>
+  <span class="spike" data-on="g40" data-at="1610"></span>
+  <span class="bird" data-from="29100" data-to="29300" data-y="340">🦅</span>
+  <span class="bird" data-from="29600" data-to="29900" data-y="350">🦇</span>
+  <span class="bird" data-from="30420" data-to="30780" data-y="350">🦅</span>
+
+  <!-- Stage 20 : Monster Rush -->
+  <div class="gate" style="left:30800px"></div><div class="gate-flag" style="left:30808px"></div><div class="gate-label" style="left:30734px">Stage 19 ✔</div>
+  <div class="banner" style="left:30825px">Stage 20/34 : Monster Rush 👹</div>
+  <footer class="s" id="g41" data-cp style="left:30960px;top:560px;width:1760px;height:80px"></footer>
+  <div class="s" id="l1" style="left:31200px;top:450px;width:100px"></div>
+  <div class="s" id="l2" style="left:31650px;top:450px;width:100px"></div>
+  <div class="s" id="l3" style="left:32100px;top:450px;width:100px"></div>
+  <div class="s" id="l4" style="left:32400px;top:450px;width:100px"></div>
+  <button class="s blk" type="button" tabindex="-1" data-on="l1" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="l3" data-reward="gold">?</button>
+  <span class="pu" data-on="l2" data-t="shield">🛡️</span>
+  <span class="pu" data-on="l4" data-t="speed">⚡</span>
+  <span class="crab" data-on="g41" data-from="31000" data-to="31250">🦀</span>
+  <span class="crab" data-on="g41" data-from="31300" data-to="31550">🐢</span>
+  <span class="crab" data-on="g41" data-from="31600" data-to="31850">🦀</span>
+  <span class="crab" data-on="g41" data-from="31900" data-to="32150">🐢</span>
+  <span class="crab" data-on="g41" data-from="32200" data-to="32450">🦀</span>
+  <span class="monkey" data-on="g41" data-from="31050" data-to="31400">🐒</span>
+  <span class="monkey" data-on="g41" data-from="31450" data-to="31800">🐒</span>
+  <span class="monkey" data-on="g41" data-from="31850" data-to="32200">🐒</span>
+  <span class="monkey" data-on="g41" data-from="32250" data-to="32550">🐒</span>
+  <span class="spike" data-on="g41" data-at="310"></span>
+  <span class="spike" data-on="g41" data-at="610"></span>
+  <span class="spike" data-on="g41" data-at="910"></span>
+  <span class="spike" data-on="g41" data-at="1210"></span>
+  <span class="spike" data-on="g41" data-at="1510"></span>
+  <span class="bird" data-from="31000" data-to="31400" data-y="330">🦅</span>
+  <span class="bird" data-from="31450" data-to="31850" data-y="340">🦇</span>
+  <span class="bird" data-from="31900" data-to="32300" data-y="330">🦅</span>
+  <span class="bird" data-from="32250" data-to="32580" data-y="350">🦇</span>
+
+  <!-- Stage 21 : Final Fortress -->
+  <div class="gate" style="left:32600px"></div><div class="gate-flag" style="left:32608px"></div><div class="gate-label" style="left:32534px">Stage 20 ✔</div>
+  <div class="banner" style="left:32625px">Stage 21/34 : Final Fortress 🏰🪜</div>
+  <footer class="s" id="g42" data-cp style="left:32780px;top:560px;width:2180px;height:80px"></footer>
+  <div class="s" id="o1" style="left:33000px;top:520px;width:56px;height:40px"></div>
+  <div class="s" id="o2" style="left:33056px;top:480px;width:56px;height:80px"></div>
+  <div class="s" id="o3" style="left:33112px;top:440px;width:56px;height:120px"></div>
+  <div class="s" id="o4" style="left:33168px;top:400px;width:56px;height:160px"></div>
+  <div class="s" id="o5" style="left:33224px;top:360px;width:56px;height:200px"></div>
+  <div class="s" id="o6" style="left:33280px;top:320px;width:56px;height:240px"></div>
+  <div class="s" id="o7" style="left:33336px;top:280px;width:56px;height:280px"></div>
+  <div class="s" id="o8" style="left:33392px;top:320px;width:56px;height:240px"></div>
+  <div class="s" id="o9" style="left:33448px;top:360px;width:56px;height:200px"></div>
+  <div class="s" id="o10" style="left:33504px;top:400px;width:56px;height:160px"></div>
+  <div class="s" id="o11" style="left:33560px;top:440px;width:56px;height:120px"></div>
+  <div class="s" id="o12" style="left:33616px;top:480px;width:56px;height:80px"></div>
+  <div class="s" id="o13" style="left:33672px;top:520px;width:56px;height:40px"></div>
+  <div class="s" id="aa1" style="left:34000px;top:520px;width:56px;height:40px"></div>
+  <div class="s" id="aa2" style="left:34056px;top:480px;width:56px;height:80px"></div>
+  <div class="s" id="aa3" style="left:34112px;top:440px;width:56px;height:120px"></div>
+  <div class="s" id="aa4" style="left:34168px;top:400px;width:56px;height:160px"></div>
+  <div class="s" id="aa5" style="left:34224px;top:360px;width:56px;height:200px"></div>
+  <div class="s" id="aa6" style="left:34280px;top:400px;width:56px;height:160px"></div>
+  <div class="s" id="aa7" style="left:34336px;top:440px;width:56px;height:120px"></div>
+  <div class="s" id="aa8" style="left:34392px;top:480px;width:56px;height:80px"></div>
+  <div class="s" id="aa9" style="left:34448px;top:520px;width:56px;height:40px"></div>
+  <div class="s" id="bb1" style="left:34560px;top:520px;width:56px;height:40px"></div>
+  <div class="s" id="bb2" style="left:34616px;top:480px;width:56px;height:80px"></div>
+  <div class="s" id="bb3" style="left:34672px;top:440px;width:56px;height:120px"></div>
+  <div class="s" id="bb4" style="left:34728px;top:400px;width:56px;height:160px"></div>
+  <button class="s blk" type="button" tabindex="-1" data-on="o7" data-reward="gold">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="aa5" data-reward="heart">?</button>
+  <span class="pu" data-on="o7" data-t="shield">🛡️</span>
+  <span class="pu" data-on="aa5" data-t="life">💖</span>
+  <span class="crab" data-on="g42" data-from="32800" data-to="32980">🦀</span>
+  <span class="monkey" data-on="g42" data-from="32850" data-to="32990">🐒</span>
+  <span class="crab" data-on="g42" data-from="33750" data-to="33990">🐢</span>
+  <span class="monkey" data-on="g42" data-from="33760" data-to="33990">🐒</span>
+  <span class="spike" data-on="g42" data-at="120"></span>
+  <span class="spike" data-on="g42" data-at="1020"></span>
+  <span class="spike" data-on="g42" data-at="1120"></span>
+  <span class="bird" data-from="33000" data-to="33700" data-y="230">🦇</span>
+  <span class="bird" data-from="33800" data-to="34000" data-y="360">🦅</span>
+  <span class="bird" data-from="34100" data-to="34500" data-y="240">🦅</span>
+
+
+  <!-- Fleurs prodiges 🌼 -->
+  <span class="pu wf" data-on="a3" data-t="wonder" data-k="moon">🌼</span>
+  <span class="pu wf" data-on="a4" data-t="wonder" data-k="rush">🌼</span>
+  <span class="pu wf" data-on="b4" data-t="wonder" data-k="dance">🌼</span>
+  <span class="pu wf" data-on="b5" data-t="wonder" data-k="coins">🌼</span>
+  <span class="pu wf" data-on="d4" data-t="wonder" data-k="moon">🌼</span>
+  <span class="pu wf" data-on="f5" data-t="wonder" data-k="dance">🌼</span>
+
+  <!-- Téléportation Stage 17 → 28 -->
+  <div class="s" id="tk1" style="left:28490px;top:390px;width:80px"></div>
+  <div class="s" id="tk2" style="left:28370px;top:310px;width:80px"></div>
+  <div class="s" id="tk3" style="left:28490px;top:230px;width:80px"></div>
+  <div class="s" id="tr1" style="left:28600px;top:160px;width:300px"></div>
+  <div class="banner" style="left:28560px;top:30px">🌀 TÉLÉPORTATION ! (↓ sur le tuyau)</div>
+  <div class="s pipe warp" id="wq4" data-to="28" style="left:28680px;top:90px;width:70px;height:70px"></div>
+  <div class="gate-label" style="left:28660px;top:62px;width:110px;text-align:center">→ Stage 28 🌊</div>
+  <!-- Zones de téléportation -->
+  <div class="s" id="sk1" style="left:900px;top:390px;width:80px"></div>
+  <div class="s" id="sk2" style="left:780px;top:310px;width:80px"></div>
+  <div class="s" id="sk3" style="left:900px;top:230px;width:80px"></div>
+  <div class="s" id="wr1" style="left:1010px;top:160px;width:410px"></div>
+  <div class="banner" style="left:1010px;top:30px">🌀 ZONE DE TÉLÉPORTATION ! (↓ sur un tuyau)</div>
+  <div class="s pipe warp" id="wp1" data-to="3" style="left:1060px;top:90px;width:70px;height:70px"></div>
+  <div class="gate-label" style="left:1054px;top:62px;width:80px;text-align:center">→ Stage 3</div>
+  <div class="s pipe warp" id="wp2" data-to="5" style="left:1180px;top:90px;width:70px;height:70px"></div>
+  <div class="gate-label" style="left:1174px;top:62px;width:80px;text-align:center">→ Stage 5</div>
+  <div class="s pipe warp" id="wp3" data-to="8" style="left:1300px;top:90px;width:70px;height:70px"></div>
+  <div class="gate-label" style="left:1294px;top:62px;width:80px;text-align:center">→ Stage 8</div>
+  <div class="s" id="wb1" style="left:19180px;top:320px;width:80px"></div>
+  <div class="s" id="wb2" style="left:19320px;top:240px;width:80px"></div>
+  <div class="s" id="wr2" style="left:19440px;top:160px;width:410px"></div>
+  <div class="banner" style="left:19440px;top:30px">🌀 ZONE DE TÉLÉPORTATION ! (↓ sur un tuyau)</div>
+  <div class="s pipe warp" id="wq1" data-to="16" style="left:19490px;top:90px;width:70px;height:70px"></div>
+  <div class="gate-label" style="left:19484px;top:62px;width:80px;text-align:center">→ Stage 16</div>
+  <div class="s pipe warp" id="wq2" data-to="19" style="left:19610px;top:90px;width:70px;height:70px"></div>
+  <div class="gate-label" style="left:19604px;top:62px;width:80px;text-align:center">→ Stage 19</div>
+  <div class="s pipe warp" id="wq3" data-to="21" style="left:19730px;top:90px;width:70px;height:70px"></div>
+  <div class="gate-label" style="left:19724px;top:62px;width:80px;text-align:center">→ Stage 21</div>
+
+
+  <!-- Stage 22 : New Donk City -->
+  <div class="gate" style="left:34960px"></div><div class="gate-flag" style="left:34968px"></div><div class="gate-label" style="left:34894px">Stage 21 ✔</div>
+  <div class="banner" style="left:34985px">Stage 22/34 : New Donk City 🏙️🎷</div>
+  <footer class="s" id="g43" data-cp style="left:35030px;top:560px;width:2010px;height:80px"></footer>
+  <div class="s bld" id="bd1" style="left:35300px;top:470px;width:160px;height:90px"></div>
+  <div class="s bld" id="bd2" style="left:35520px;top:380px;width:140px;height:180px"></div>
+  <div class="s bld" id="bd3" style="left:35720px;top:290px;width:150px;height:270px"></div>
+  <div class="s bld" id="bd4" style="left:35940px;top:360px;width:160px;height:200px"></div>
+  <div class="s bld" id="bd5" style="left:36150px;top:280px;width:140px;height:280px"></div>
+  <div class="s bld" id="bd6" style="left:36330px;top:370px;width:170px;height:190px"></div>
+  <div class="s bld" id="bd7" style="left:36540px;top:440px;width:120px;height:120px"></div>
+  <button class="s blk" type="button" tabindex="-1" data-on="bd4" data-reward="heart">?</button>
+  <span class="pu" data-on="bd2" data-t="life">💖</span>
+  <span class="pu" data-on="bd3" data-t="shield">🛡️</span>
+  <span class="pu pm" data-on="bd5" data-t="pmoon">🌙</span>
+  <span class="crab" data-on="g43" data-from="35070" data-to="35290">🚕</span>
+  <span class="crab" data-on="bd3" data-from="35725" data-to="35860">🚕</span>
+  <span class="crab" data-on="bd6" data-from="36340" data-to="36490">🚕</span>
+  <span class="crab" data-on="g43" data-from="36700" data-to="36950">🚕</span>
+  <span class="monkey" data-on="g43" data-from="36720" data-to="36940">🐒</span>
+  <span class="spike" data-on="g43" data-at="150"></span>
+  <span class="spike" data-on="g43" data-at="1770"></span>
+  <span class="spike" data-on="bd4" data-at="80"></span>
+  <span class="spike" data-on="bd7" data-at="50"></span>
+  <span class="bird" data-from="35100" data-to="35300" data-y="360">🕊️</span>
+  <span class="bird" data-from="35700" data-to="36300" data-y="200">🕊️</span>
+  <span class="bird" data-from="36680" data-to="36950" data-y="360">🕊️</span>
+
+  <!-- Stage 23 : Royaume des Sables -->
+  <div class="gate" style="left:36960px"></div><div class="gate-flag" style="left:36968px"></div><div class="gate-label" style="left:36894px">Stage 22 ✔</div>
+  <div class="banner" style="left:36985px">Stage 23/34 : Royaume des Sables 🏜️</div>
+  <footer class="s" id="g44" data-cp style="left:37100px;top:560px;width:1960px;height:80px"></footer>
+  <div class="s sand" id="ty1" style="left:37700px;top:520px;width:56px;height:40px"></div>
+  <div class="s sand" id="ty2" style="left:37756px;top:480px;width:56px;height:80px"></div>
+  <div class="s sand" id="ty3" style="left:37812px;top:440px;width:56px;height:120px"></div>
+  <div class="s sand" id="ty4" style="left:37868px;top:400px;width:56px;height:160px"></div>
+  <div class="s sand" id="ty5" style="left:37924px;top:360px;width:56px;height:200px"></div>
+  <div class="s sand" id="ty6" style="left:37980px;top:320px;width:56px;height:240px"></div>
+  <div class="s sand" id="ty7" style="left:38036px;top:280px;width:56px;height:280px"></div>
+  <div class="s sand" id="ty8" style="left:38092px;top:280px;width:56px;height:280px"></div>
+  <div class="s sand" id="ty9" style="left:38148px;top:280px;width:56px;height:280px"></div>
+  <div class="s sand" id="ty10" style="left:38204px;top:280px;width:56px;height:280px"></div>
+  <div class="s sand" id="ty11" style="left:38260px;top:320px;width:56px;height:240px"></div>
+  <div class="s sand" id="ty12" style="left:38316px;top:360px;width:56px;height:200px"></div>
+  <div class="s sand" id="ty13" style="left:38372px;top:400px;width:56px;height:160px"></div>
+  <div class="s sand" id="ty14" style="left:38428px;top:440px;width:56px;height:120px"></div>
+  <div class="s sand" id="ty15" style="left:38484px;top:480px;width:56px;height:80px"></div>
+  <div class="s sand" id="ty16" style="left:38540px;top:520px;width:56px;height:40px"></div>
+  <button class="s blk" type="button" tabindex="-1" data-on="ty8" data-reward="gold">?</button>
+  <span class="pu pm" data-on="ty9" data-t="pmoon">🌙</span>
+  <span class="pu" data-on="ty4" data-t="life">💖</span>
+  <span class="crab" data-on="g44" data-from="37150" data-to="37400">🦂</span>
+  <span class="crab" data-on="g44" data-from="37450" data-to="37650">🦂</span>
+  <span class="monkey" data-on="g44" data-from="37200" data-to="37640">🦎</span>
+  <span class="crab" data-on="g44" data-from="38620" data-to="38800">🦂</span>
+  <span class="monkey" data-on="g44" data-from="38640" data-to="38940">🦎</span>
+  <span class="spike plant" data-on="g44" data-at="140">🌵</span>
+  <span class="spike plant" data-on="g44" data-at="440">🌵</span>
+  <span class="spike plant" data-on="g44" data-at="1560">🌵</span>
+  <span class="spike plant" data-on="g44" data-at="1780">🌵</span>
+  <span class="bird" data-from="37200" data-to="37600" data-y="340">🦅</span>
+  <span class="bird" data-from="38000" data-to="38400" data-y="220">🦅</span>
+  <span class="bird" data-from="38620" data-to="38900" data-y="340">🦅</span>
+
+  <!-- Stage 24 : Royaume des Festins (lave) -->
+  <div class="gate" style="left:38960px"></div><div class="gate-flag" style="left:38968px"></div><div class="gate-label" style="left:38894px">Stage 23 ✔</div>
+  <div class="banner" style="left:38985px">Stage 24/34 : Royaume des Festins 🌋</div>
+  <footer class="s" id="g45" data-cp style="left:39120px;top:560px;width:500px;height:80px"></footer>
+  <footer class="s" id="g46" data-cp style="left:39760px;top:560px;width:300px;height:80px"></footer>
+  <footer class="s" id="g47" data-cp style="left:40200px;top:560px;width:300px;height:80px"></footer>
+  <footer class="s" id="g48" data-cp style="left:40640px;top:560px;width:480px;height:80px"></footer>
+  <div class="s pot" id="lv1" style="left:39650px;top:470px;width:70px"></div>
+  <div class="s pot" id="lv2" style="left:40090px;top:470px;width:70px"></div>
+  <div class="s pot" id="lv3" style="left:40530px;top:470px;width:70px"></div>
+  <button class="s blk" type="button" tabindex="-1" data-on="lv1" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="lv3" data-reward="gold">?</button>
+  <span class="pu" data-on="lv2" data-t="shield">🛡️</span>
+  <span class="pu pm" data-on="g46" data-t="pmoon">🌙</span>
+  <span class="pu" data-on="g47" data-t="speed">⚡</span>
+  <span class="crab" data-on="g45" data-from="39150" data-to="39500">🍅</span>
+  <span class="monkey" data-on="g45" data-from="39200" data-to="39580">👹</span>
+  <span class="crab" data-on="g46" data-from="39780" data-to="40040">🍅</span>
+  <span class="monkey" data-on="g47" data-from="40220" data-to="40480">👹</span>
+  <span class="crab" data-on="g48" data-from="40660" data-to="40880">🍅</span>
+  <span class="spike" data-on="g45" data-at="300"></span>
+  <span class="spike" data-on="g46" data-at="150"></span>
+  <span class="spike" data-on="g47" data-at="150"></span>
+  <span class="spike" data-on="g48" data-at="150"></span>
+  <span class="bird" data-from="39150" data-to="39600" data-y="330">🔥</span>
+  <span class="bird" data-from="39780" data-to="40050" data-y="330">🔥</span>
+  <span class="bird" data-from="40200" data-to="40500" data-y="330">🔥</span>
+  <span class="bird" data-from="40650" data-to="40900" data-y="330">🔥</span>
+
+
+  <!-- Stage 25 : Royaume des Bois -->
+  <div class="gate" style="left:41100px"></div><div class="gate-flag" style="left:41108px"></div><div class="gate-label" style="left:41034px">Stage 24 ✔</div>
+  <div class="banner" style="left:41125px">Stage 25/34 : Royaume des Bois 🌿</div>
+  <footer class="s" id="g49" data-cp style="left:41180px;top:560px;width:1960px;height:80px"></footer>
+  <div class="s tree" id="tr1" style="left:41400px;top:460px;width:60px;height:100px"></div>
+  <div class="s tree" id="tr2" style="left:41520px;top:400px;width:60px;height:160px"></div>
+  <div class="s tree" id="tr3" style="left:41640px;top:340px;width:60px;height:220px"></div>
+  <div class="s tree" id="tr4" style="left:42550px;top:440px;width:60px;height:120px"></div>
+  <div class="s tree" id="tr5" style="left:42650px;top:380px;width:60px;height:180px"></div>
+  <div class="s tree" id="tr6" style="left:42750px;top:440px;width:60px;height:120px"></div>
+  <div class="s mush" id="mp1" style="left:41800px;top:420px;width:110px"></div>
+  <div class="s mush" id="mp2" style="left:41980px;top:360px;width:110px"></div>
+  <div class="s mush" id="mp3" style="left:42160px;top:300px;width:110px"></div>
+  <div class="s mush" id="mp4" style="left:42340px;top:360px;width:110px"></div>
+  <button class="s blk" type="button" tabindex="-1" data-on="mp2" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="mp4" data-reward="gold">?</button>
+  <span class="pu" data-on="mp1" data-t="shield">🛡️</span>
+  <span class="pu pm" data-on="mp3" data-t="pmoon">🌙</span>
+  <span class="pu" data-on="tr3" data-t="life">💖</span>
+  <span class="crab" data-on="g49" data-from="41200" data-to="41380">🐛</span>
+  <span class="crab" data-on="g49" data-from="41700" data-to="41950">🐛</span>
+  <span class="crab" data-on="g49" data-from="42400" data-to="42540">🐛</span>
+  <span class="crab" data-on="g49" data-from="42800" data-to="43080">🐛</span>
+  <span class="monkey" data-on="g49" data-from="41720" data-to="41980">🐒</span>
+  <span class="monkey" data-on="g49" data-from="42800" data-to="43060">🐒</span>
+  <span class="spike plant" data-on="g49" data-at="120">🌿</span>
+  <span class="spike plant" data-on="g49" data-at="670">🌿</span>
+  <span class="spike plant" data-on="g49" data-at="1270">🌿</span>
+  <span class="spike plant" data-on="g49" data-at="1720">🌿</span>
+  <span class="bird" data-from="41200" data-to="41600" data-y="340">🦋</span>
+  <span class="bird" data-from="41800" data-to="42300" data-y="250">🦋</span>
+  <span class="bird" data-from="42400" data-to="42900" data-y="330">🦋</span>
+
+  <!-- Stage 26 : Royaume des Neiges (sol glissant) -->
+  <div class="gate" style="left:43100px"></div><div class="gate-flag" style="left:43108px"></div><div class="gate-label" style="left:43034px">Stage 25 ✔</div>
+  <div class="banner" style="left:43125px">Stage 26/34 : Royaume des Neiges ❄️</div>
+  <footer class="s" id="g50" data-cp style="left:43200px;top:560px;width:1960px;height:80px"></footer>
+  <div class="s ice" id="ic1" style="left:43700px;top:520px;width:56px;height:40px"></div>
+  <div class="s ice" id="ic2" style="left:43756px;top:480px;width:56px;height:80px"></div>
+  <div class="s ice" id="ic3" style="left:43812px;top:440px;width:56px;height:120px"></div>
+  <div class="s ice" id="ic4" style="left:43868px;top:400px;width:56px;height:160px"></div>
+  <div class="s ice" id="ic5" style="left:43924px;top:360px;width:56px;height:200px"></div>
+  <div class="s ice" id="ic6" style="left:43980px;top:400px;width:56px;height:160px"></div>
+  <div class="s ice" id="ic7" style="left:44036px;top:440px;width:56px;height:120px"></div>
+  <div class="s ice" id="ic8" style="left:44092px;top:480px;width:56px;height:80px"></div>
+  <div class="s ice" id="ic9" style="left:44148px;top:520px;width:56px;height:40px"></div>
+  <div class="s ice" id="ip1" style="left:44350px;top:450px;width:100px"></div>
+  <div class="s ice" id="ip2" style="left:44550px;top:390px;width:100px"></div>
+  <div class="s ice" id="ip3" style="left:44750px;top:330px;width:100px"></div>
+  <div class="s ice" id="ip4" style="left:44950px;top:400px;width:100px"></div>
+  <button class="s blk" type="button" tabindex="-1" data-on="ip1" data-reward="heart">?</button>
+  <span class="pu" data-on="ip2" data-t="shield">🛡️</span>
+  <span class="pu pm" data-on="ip3" data-t="pmoon">🌙</span>
+  <span class="pu" data-on="ic5" data-t="life">💖</span>
+  <span class="crab" data-on="g50" data-from="43250" data-to="43650">⛄</span>
+  <span class="crab" data-on="g50" data-from="44250" data-to="44500">⛄</span>
+  <span class="crab" data-on="g50" data-from="44600" data-to="44900">⛄</span>
+  <span class="monkey" data-on="g50" data-from="43260" data-to="43640">🐻‍❄️</span>
+  <span class="monkey" data-on="g50" data-from="44300" data-to="44800">🐻‍❄️</span>
+  <span class="spike" data-on="g50" data-at="320"></span>
+  <span class="spike" data-on="g50" data-at="1000"></span>
+  <span class="spike" data-on="g50" data-at="1350"></span>
+  <span class="spike" data-on="g50" data-at="1780"></span>
+  <span class="bird" data-from="43250" data-to="43650" data-y="340">🦅</span>
+  <span class="bird" data-from="44250" data-to="44700" data-y="250">🦉</span>
+  <span class="bird" data-from="44700" data-to="45050" data-y="330">🦅</span>
+
+  <!-- Stage 27 : Royaume du Lac (finale) -->
+  <div class="gate" style="left:45100px"></div><div class="gate-flag" style="left:45108px"></div><div class="gate-label" style="left:45034px">Stage 26 ✔</div>
+  <div class="banner" style="left:47240px;top:40px">Stage 28/34 : Les Abysses 🤿 (nage, évite, mange !)</div>
+  <div class="banner" style="left:51240px;top:40px">Stage 29/34 : Les Glaces 🧊🐋</div><div class="banner" style="left:59240px;top:40px">Stage 31/34 : L'Épave 🚢💣</div><div class="banner" style="left:63240px;top:40px">Stage 32/34 : La Forêt de Kelp 🌿</div><div class="banner" style="left:67240px;top:40px">Stage 33/34 : Le Volcan sous-marin 🌋</div><div class="banner" style="left:71240px;top:40px">Stage 34/34 : Le Roi des Océans 👑🐋</div><div class="banner" style="left:55240px;top:40px">Stage 30/34 : L'Antre de l'Orque 🐋</div>
+  <div class="ice cliff"></div><div class="gate" style="left:47120px"></div><div class="gate-flag" style="left:47128px"></div><div class="gate-label" style="left:47054px">Stage 27 ✔ → 🤿 Plonge !</div>
+  <div class="banner" style="left:45125px">Stage 27/34 : Royaume du Lac 🌊</div>
+  <footer class="s" id="g51" data-cp style="left:45200px;top:560px;width:360px;height:80px"></footer>
+  <footer class="s" id="g52" data-cp style="left:46800px;top:560px;width:400px;height:80px"></footer>
+  <div class="s boat" id="bt1" style="left:45650px;top:470px;width:100px"></div>
+  <div class="s boat" id="bt2" style="left:45820px;top:420px;width:100px"></div>
+  <div class="s boat" id="bt3" style="left:45990px;top:370px;width:100px"></div>
+  <div class="s boat" id="bt4" style="left:46160px;top:420px;width:100px"></div>
+  <div class="s boat" id="bt5" style="left:46330px;top:470px;width:100px"></div>
+  <div class="s boat" id="bt6" style="left:46500px;top:420px;width:100px"></div>
+  <div class="s boat" id="bt7" style="left:46670px;top:370px;width:100px"></div>
+  <button class="s blk" type="button" tabindex="-1" data-on="bt2" data-reward="heart">?</button>
+  <button class="s blk" type="button" tabindex="-1" data-on="bt6" data-reward="gold">?</button>
+  <span class="pu" data-on="bt3" data-t="shield">🛡️</span>
+  <span class="pu pm" data-on="bt4" data-t="pmoon">🌙</span>
+  <span class="pu" data-on="bt5" data-t="speed">⚡</span>
+  <span class="pu" data-on="bt7" data-t="life">💖</span>
+  <span class="crab" data-on="g51" data-from="45240" data-to="45540">🦀</span>
+  <span class="crab" data-on="g52" data-from="46820" data-to="47000">🦀</span>
+  <span class="monkey" data-on="g52" data-from="46850" data-to="47000">🐒</span>
+  <span class="spike" data-on="g51" data-at="200"></span>
+  <span class="spike" data-on="g52" data-at="100"></span>
+  <span class="bird" data-from="45700" data-to="46200" data-y="380">🐟</span>
+  <span class="bird" data-from="46200" data-to="46750" data-y="360">🐟</span>
+
+  <!-- Pingu, la mascotte -->
+  <div id="pingu"><svg width="44" height="42" viewBox="0 0 44 42"><rect x="4" width="34" height="38" rx="14" fill="#1d2d44"/><rect x="10" y="11" width="22" height="26" rx="9" fill="#fff"/><circle cx="28" cy="11" r="4" fill="#fff"/><circle cx="29" cy="11" r="2"/><path d="M34 13l10 4-10 4z" fill="#ff9f1c"/><rect x="9" y="38" width="10" height="4" fill="#ff9f1c"/><rect x="23" y="38" width="10" height="4" fill="#ff9f1c"/></svg><svg width="52" height="28" viewBox="0 0 56 30" style="display:none;margin-left:-4px"><path d="M3 15c0-8 10-13 24-13s22 5 26 11c-4 7-14 12-27 12S3 23 3 15z" fill="#1d2d44"/><path d="M9 19c8 5 22 5 34 0-8 7-26 8-34 0z" fill="#fff"/><circle cx="42" cy="11" r="3.2" fill="#fff"/><circle cx="43" cy="11" r="1.6"/><path d="M51 12l5 2-5 3z" fill="#ff9f1c"/><path d="M24 17l-7 11 14-6z" fill="#14213d"/><path d="M3 15L0 11v8z" fill="#ff9f1c"/></svg></div>
+</div>
+
+<div id="startScreen" class="overlay">
+  <h2>🐧 Le pingouin prend la page !</h2>
+  <p>Ping'u traverse la page de gauche à droite en 34 stages (le 1er est facile, le dernier se nage !) : les <strong>&lt;p&gt;</strong>, <strong>&lt;li&gt;</strong>, <strong>&lt;input&gt;</strong>, <strong>&lt;button&gt;</strong>… sont ses plateformes. Attrape les poissons 🐟, cogne les blocs [?], écrase les crabes 🦀, évite les pics et touche le drapeau 🏁 tout au bout de la page !</p>
+  <div style="margin-bottom:18px"><button class="dbtn" data-d="easy">😊 Facile</button><button class="dbtn sel" data-d="normal">🙂 Normal</button><button class="dbtn" data-d="hard">😈 Difficile</button></div>
+  <button class="btn" id="startBtn">Jouer</button>
+</div>
+<div id="overScreen" class="overlay hidden">
+  <h2>Game Over ❄️</h2>
+  <p>Score final : <strong id="finalScore">0</strong></p>
+  <button class="btn" id="restartBtn">Recommencer</button>
+</div>
+<div id="winScreen" class="overlay hidden">
+  <h2>🏆 Victoire ! 🏆</h2>
+  <p>Ping'u a conquis toute la page ! Score final : <strong id="winScore">0</strong></p>
+  <button class="btn" id="againBtn">Rejouer</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const world = $('world'), P = $('pingu');
+const STAGES = ["Stage 1/34 : Le pied de page (facile)", "Stage 2/34 : Le menu <nav>", "Stage 3/34 : Les <article>", "Stage 4/34 : Le formulaire", "Stage 5/34 : Le sommet de l'en-tête", "Stage 6/34 : Le contenu", "Stage 7/34 : Le texte stylé", "Stage 8/34 : Le code source", "Stage 9/34 : La forêt des singes 🐒", "Stage 10/34 : Les pics fous", "Stage 11/34 : Le château final", "Stage 12/34 : La tempête de neige ❄️", "Stage 13/34 : Pipe Land 🟢", "Stage 14/34 : Sky Coins ☁️", "Stage 15/34 : Bowser's Castle 🏰", "Stage 16/34 : Poison Mushrooms 🍄☠️", "Stage 17/34 : Wind World 🌬️ (the wind pushes you back!)", "Stage 18/34 : Hidden Castle D ☠️", "Stage 19/34 : Staircase Valley 🪜", "Stage 20/34 : Monster Rush 👹", "Stage 21/34 : Final Fortress 🏰🪜", "Stage 22/34 : New Donk City 🏙️🎷", "Stage 23/34 : Royaume des Sables 🏜️", "Stage 24/34 : Royaume des Festins 🌋", "Stage 25/34 : Royaume des Bois 🌿", "Stage 26/34 : Royaume des Neiges ❄️ (le sol glisse !)", "Stage 27/34 : Royaume du Lac 🌊", "Stage 28/34 : Les Abysses 🤿", "Stage 29/34 : Les Glaces 🧊🐋", "Stage 30/34 : L'Antre de l'Orque 🐋", "Stage 31/34 : L'Épave 🚢💣", "Stage 32/34 : La Forêt de Kelp 🌿", "Stage 33/34 : Le Volcan sous-marin 🌋", "Stage 34/34 : Le Roi des Océans 👑🐋"];
+const zoneOf = x => [1458, 2930, 4420, 5900, 7330, 8960, 10424, 11800, 13170, 14470, 16400, 18400, 20000, 21600, 23700, 25300, 26900, 29000, 30800, 32600, 34960, 36960, 38960, 41100, 43100, 45100, 47200, 51200, 55200, 59200, 63200, 67200, 71200].filter(t => x >= t).length;
+const keys = {l: 0, r: 0, u: 0, d: 0};
+const KEYS0 = document.getElementById('keys').innerHTML;
+let restartWater = false, swimScore = 0, maxZ = 27, swimming = false, air = 100, combo = 0, comboT = 0, SW = {sharks: [], puffs: [], fish: [], bubs: [], blk: [], spk: [], cur: [], orcas: [], mines: [], squids: [], pk: []};
+const S = 47200, SURF = 150, FLOOR = 560;
+let state = 'MENU', score = 0, lives = 3, stage = -1, cp = null;
+let solids = [], crabs = [], monkeys = [], spikes = [], fish = [], toastT;
+const pg = {x: 40, y: 2258, w: 34, h: 42, vx: 0, vy: 0, on: null, inv: 0, face: 1};
+
+const FLAG = {x: 75072, y: 150, w: 24, h: 420};
+const GATES = [[1458, 1490], [2930, 3150], [4420, 4460], [5900, 6150], [7330, 7560], [8960, 8990], [10424, 10470], [11800, 12060], [13170, 13400], [14470, 14700], [16400, 16650], [18400, 18620], [20000, 20080], [21600, 21640], [23700, 23800], [25300, 25340], [26900, 26960], [29000, 29060], [30800, 30860], [32600, 32660], [34960, 35060], [36960, 36990], [38960, 39000], [41100, 41200], [43100, 43220], [45100, 45220], [47120, 47330]];
+let done = new Set(), trans = null;
+const DIFF = {easy: {l: 5, m: .75}, normal: {l: 3, m: 1}, hard: {l: 2, m: 1.3}};
+let diff = 'normal', birds = [], pus = [];
+let wonder = {k: '', t: 0};
+document.querySelectorAll('.dbtn').forEach(b => b.addEventListener('click', e => {
+  diff = b.dataset.d; document.querySelectorAll('.dbtn').forEach(x => x.classList.toggle('sel', x === b)); b.blur();
+}));
+const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const R = e => ({el: e, x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight});
+
+function hud() {
+  $('lives').textContent = lives > 0 ? '❤️'.repeat(lives) : '💔';
+  $('score').textContent = score;
+}
+function toast(t) {
+  const el = $('toast'); el.textContent = t; el.style.opacity = 1;
+  clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 2200);
+}
+
+function init() {
+  world.querySelectorAll('.it').forEach(e => e.remove());
+  world.querySelectorAll('.blk').forEach(b => {
+    const h = R($(b.dataset.on));
+    b.classList.remove('used'); b.textContent = '?';
+    b.style.left = h.x + h.w / 2 - 17 + 'px'; b.style.top = h.y - 110 + 'px';
+  });
+  solids = [...world.querySelectorAll('.s')].map(R);
+
+  spikes = [...world.querySelectorAll('.spike')].map(e => {
+    const h = R($(e.dataset.on)), x = h.x + +e.dataset.at;
+    e.style.left = x + 'px'; e.style.top = h.y - 24 + 'px';
+    return {x: x + 6, y: h.y - 18, w: 24, h: 18};
+  });
+  crabs = [...world.querySelectorAll('.crab')].map(e => {
+    const h = R($(e.dataset.on));
+    const a = +(e.dataset.from || h.x), b = +(e.dataset.to || h.x + h.w);
+    e.style.display = '';
+    return {el: e, x: a + 10, y: h.y - 28, w: 34, h: 28, a, b, alive: true,
+            vx: [1.2, 1.8, 2.2, 2.6, 3.1, 3.2, 3.3, 3.5, 3.7, 3.9, 4.1, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.9, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0][zoneOf(a)] * DIFF[diff].m};
+  });
+  monkeys = [...world.querySelectorAll('.monkey')].map(e => {
+    const h = R($(e.dataset.on)), a = +e.dataset.from, b = +e.dataset.to;
+    e.style.display = '';
+    return {el: e, x: a + 10, y: h.y - 30, base: h.y - 30, w: 32, h: 30, a, b, dir: 1, vy: 0,
+            cd: 40 + (Math.random() * 60 | 0), sp: (1.8 + 0.1 * zoneOf(a)) * DIFF[diff].m, alive: true};
+  });
+  birds = [...world.querySelectorAll('.bird')].map(e => {
+    const a = +e.dataset.from, b = +e.dataset.to; e.style.display = '';
+    return {el: e, x: a + 10, y: +e.dataset.y, base: +e.dataset.y, w: 34, h: 26, a, b, dir: 1, t: Math.random() * 6, sp: (1.5 + 0.15 * zoneOf(a)) * DIFF[diff].m, alive: true};
+  });
+  pus = [...world.querySelectorAll('.pu')].map(e => {
+    const h = R($(e.dataset.on)), x = h.x + h.w / 2 - 14, y = h.y - 34;
+    e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.display = '';
+    return {el: e, x, y, w: 28, h: 28, t: e.dataset.t, got: false};
+  });
+  fish = [];
+  const mk = (x, y, gold) => {
+    const el = document.createElement('span');
+    el.className = 'it fish'; el.textContent = gold ? '🌟' : '🐟';
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    world.appendChild(el); fish.push({el, x, y, w: 26, h: 22, gold});
+  };
+  solids.forEach((s, i) => {
+    if (!s.el.id || s.el.id === 'igloo') return;
+    if (s.el.tagName === 'FOOTER') { if (s.w >= 500) [0.3, 0.7].forEach(k => mk(s.x + s.w * k, s.y - 30, false)); return; }
+    if (s.h > 40) return;
+    mk(s.x + s.w / 2 - 13, s.y - 36, i % 4 === 0);
+  });
+  for (let i = 1; i < 7; i++) { const a = R($('q' + i)), b = R($('q' + (i + 1))); mk((a.x + a.w + b.x) / 2 - 13, Math.min(a.y, b.y) - 70, false); }
+  cp = {x: 20, y: 560};
+  swimming = false; air = 100; pg.w = 34; pg.h = 42; $('air').classList.add('hidden'); $('keys').innerHTML = KEYS0;
+  Object.assign(pg, {x: 40, y: cp.y - pg.h, vx: 0, vy: 0, on: null, inv: 0, shield: 0, speed: 0});
+  endWonder();
+  stage = -1; done = new Set(); trans = null; buildSwim();
+}
+
+function start(water) {
+  score = 0; lives = DIFF[diff].l; init(); hud();
+  ['startScreen', 'overScreen', 'winScreen'].forEach(i => $(i).classList.add('hidden'));
+  state = 'PLAY';
+  if (water) { score = swimScore; hud(); pg.x = S + 130; pg.y = 260; enterSwim(); }
+}
+
+function hurt(pit) {
+  if ((pg.inv > 0 || pg.shield > 0 || (wonder.t > 0 && wonder.k === 'dance')) && !pit) return;
+  lives--; hud();
+  if (swimming && lives > 0) { pg.inv = 120; pg.vx = -pg.face * 4; return; }
+  if (lives <= 0) {
+    state = 'OVER'; restartWater = swimming; $('restartBtn').textContent = swimming ? 'Recommencer dans l\'eau 🌊' : 'Recommencer'; $('finalScore').textContent = score; $('overScreen').classList.remove('hidden');
+  } else {
+    Object.assign(pg, {x: cp.x + 20, y: cp.y - pg.h - 2, vx: 0, vy: 0, inv: 90});
+  }
+}
+
+const WONDERS = {moon: '🌙 Fleur Prodige : gravité lunaire !', rush: '🌈 Fleur Prodige : ruée arc-en-ciel !', dance: '💃 Fleur Prodige : les monstres dansent, inoffensifs !', coins: '🪙 Fleur Prodige : pluie d\'or !'};
+function startWonder(k) { endWonder(); wonder.k = k; wonder.t = 720; world.classList.add('w-' + k); toast(WONDERS[k]); }
+function endWonder() { wonder.t = 0; ['moon', 'rush', 'dance', 'coins'].forEach(k => world.classList.remove('w-' + k)); }
+const THEMES = [['#a7e07a55', '🌳🌼', 'Prairie'], ['#a7e07a55', '🌳🌼', 'Prairie'], ['#ffd16066', '🌵🏜️', 'Désert'], ['#ffd16066', '🌵🏜️', 'Désert'], ['#b8e8ff77', '❄️⛄', 'Glace'], ['#b8e8ff77', '❄️⛄', 'Glace'], ['#2d6a4f66', '🌲🍄', 'Forêt'], ['#2d6a4f66', '🌲🍄', 'Forêt'], ['#4cc9f077', '🐠🐚', 'Océan'], ['#4cc9f077', '🐠🐚', 'Océan']];
+THEMES[21] = ['#3a506b77', '🏙️🚕🎷', 'New Donk City']; THEMES[22] = ['#f2c14e77', '🏜️🌵🔺', 'Royaume des Sables']; THEMES[23] = ['#e6394677', '🌋🍲🔥', 'Royaume des Festins'];
+THEMES[24] = ['#2d9d3a77', '🌳🌿🦋', 'Royaume des Bois']; THEMES[25] = ['#cdeefd88', '⛄❄️🎿', 'Royaume des Neiges']; THEMES[26] = ['#1d7fbf77', '🌊⛵🐟', 'Royaume du Lac']; THEMES[27] = ['#00000000', '🪸🌿🐚', 'Les Abysses']; THEMES[28] = ['#00000000', '🧊❄️🪸', 'Les Glaces']; THEMES[29] = ['#00000022', '🐋🦴🪸', 'Antre de l\'Orque'];
+THEMES[30] = ['#5c3d2e44', '🚢⚓🐚', 'Épave']; THEMES[31] = ['#2d9d3a44', '🌿🪸🐠', 'Kelp']; THEMES[32] = ['#e6394655', '🌋🔥🪨', 'Volcan']; THEMES[33] = ['#00000066', '👑🐋🦴', 'Roi des Océans'];
+function initWorlds() {
+  document.querySelectorAll('.zone').forEach((z, i) => {
+    const t = THEMES[i]; if (!t) return;
+    z.style.background = t[0]; STAGES[i] += ' · ' + t[2];
+    const L = z.offsetLeft, W = z.offsetWidth, e = [...t[1]];
+    for (let j = 0; j < 12; j++) {
+      const d = document.createElement('div'); d.className = 'prop'; d.textContent = e[j % e.length];
+      d.style.left = (L + (j + 0.5) * W / 12 + (j * 37) % 40) + 'px'; d.style.top = '522px'; world.appendChild(d);
+    }
+  });
+}
+
+function poison() {
+  toast('☠️ Poison mushroom!');
+  if (lives > 1) { lives--; pg.inv = 90; hud(); } else hurt(true);
+}
+
+function bump(s) {
+  const el = s.el;
+  if (!el.classList.contains('blk') || el.classList.contains('used')) return;
+  el.classList.add('used'); el.textContent = '✓';
+  if (el.dataset.reward === 'gold') score += 50;
+  else if (el.dataset.reward === 'poison') poison();
+  else if (lives < 7) lives++;
+  hud();
+}
+
+/* ===== Stage 28 : nage ===== */
+const mkE = (cls, t, x, y, w, h) => {
+  const e = document.createElement('div'); e.className = 'it sw ' + cls; e.textContent = t || '';
+  e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; world.appendChild(e); return e;
+};
+function buildSwim() {
+  const m = DIFF[diff].m; SW = {sharks: [], puffs: [], fish: [], bubs: [], blk: [], spk: [], cur: [], orcas: [], mines: [], squids: [], pk: []};
+  [[900,60,120],[1700,70,150],[1950,60,200],[2250,70,160],[2500,60,220],[3050,70,150],[3350,60,190]].forEach(([x,w,h]) => { mkE('rk','',S+x,FLOOR-h,w,h); SW.blk.push({x:S+x,y:FLOOR-h,w,h}); });
+  [[1100,70,120],[2100,60,170],[2400,70,140],[2800,60,180],[3200,70,130]].forEach(([x,w,h]) => { mkE('ic','',S+x,SURF,w,h); SW.blk.push({x:S+x,y:SURF,w,h}); });
+  [600,640,1300,1340,1380,2650,2690,3600,3640,3680].forEach(x => { mkE('spk','',S+x,FLOOR-24,36,24); SW.spk.push({x:S+x+6,y:FLOOR-18,w:24,h:18}); });
+  [[1250,350,300,230,.28,0,'→'],[1750,200,200,360,0,.3,'↓'],[2900,300,180,380,-.25,0,'←'],[3500,250,200,350,0,-.28,'↑']].forEach(([x,w,y,hh,fx,fy,a]) => {
+    mkE('cur',a.repeat(300),S+x,y,w,hh); SW.cur.push({x:S+x,y,w,h:hh,fx,fy}); });
+  [[500,1300,300,2.2],[1400,2100,420,2.6],[2200,3000,260,3],[2900,3700,380,3.2],[3400,3900,300,3.6]].forEach(([a,b,y,sp]) =>
+    SW.sharks.push({el:mkE('sh','🦈',S+a,y,44,30),x:S+a,y,a:S+a,b:S+b,dir:1,sp:sp*m,w:44,h:26}));
+  [[1000,350,70],[1600,300,80],[2000,420,60],[2550,330,90],[3250,400,70],[3750,250,60]].forEach(([x,y,amp]) =>
+    SW.puffs.push({el:mkE('pf','🐡',S+x,y,32,30),x:S+x,y,base:y,amp,t:x,w:32,h:28}));
+  [400,1050,1650,2300,2950,3550].forEach((x,i) => SW.bubs.push({el:mkE('bb','🫧',S+x,300+(i%3)*60,28,28),x:S+x,y:300+(i%3)*60,w:28,h:28,got:false}));
+  [[250,300,6],[450,400,5],[750,250,6],[1150,450,5],[1450,230,6],[1850,380,5],[2050,300,6],[2350,450,5],[2700,300,6],[3000,480,5],[3300,300,6],[3550,430,5],[3800,330,5]].forEach(([x,y,n]) => {
+    for (let i = 0; i < n; i++) { const fx = S+x+i*30, fy = y+Math.sin(i*1.3)*30;
+      SW.fish.push({el:mkE('sf','🐟',fx,fy,26,22),ox:fx,x:fx,y:fy,by:fy,t:i,w:26,h:22,v:10}); } });
+  [[700,480],[1500,500],[2600,200],[3400,200]].forEach(([x,y]) => SW.fish.push({el:mkE('sf','🐠',S+x,y,26,22),ox:S+x,x:S+x,y,by:y,t:0,w:26,h:22,v:30}));
+  mkOrca(S+3000, S+3900, 300, 0); genSwim(S+4000, 1); genSwim(S+8000, 2); genSwim(S+12000, 3); genSwim(S+16000, 4); genSwim(S+20000, 5); genSwim(S+24000, 6);
+}
+function mkOrca(a, b, y, k) {
+  SW.orcas.push({el: mkE('orc', '🐋', a, y, 70, 40), x: a, y, a, b, dir: 1, sp: (3 + .5 * k) * DIFF[diff].m, w: 70, h: 36});
+}
+function genSwim(o, k) {
+  let sd = k * 7919 + 13; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  for (let x = 350, i = 0; x < 3800; x += Math.max(240, 330 - k * 15), i++) {
+    const y = SURF + 60 + r() * 330, t = i % 6;
+    if (t === 0) { const hh = 110 + r() * 120; mkE('rk', '', o + x, FLOOR - hh, 60, hh); SW.blk.push({x: o + x, y: FLOOR - hh, w: 60, h: hh}); }
+    else if (t === 1) { const hh = 100 + r() * 80; mkE('ic', '', o + x, SURF, 60, hh); SW.blk.push({x: o + x, y: SURF, w: 60, h: hh}); }
+    else if (t === 2) SW.sharks.push({el: mkE('sh', '🦈', o + x, y, 44, 30), x: o + x, y, a: o + x - 200, b: o + x + 500, dir: 1, sp: (2.8 + k * .4) * DIFF[diff].m, w: 44, h: 26});
+    else if (t === 3) { mkE('mn', '💣', o + x, y, 30, 30); SW.mines.push({x: o + x, y, w: 30, h: 30}); }
+    else if (t === 4) SW.squids.push({el: mkE('pf', '🦑', o + x, y, 32, 30), x: o + x, y, base: y, amp: 90, t: x, w: 30, h: 28});
+    else [0, 50].forEach(d => { mkE('spk', '', o + x + d, FLOOR - 24, 36, 24); SW.spk.push({x: o + x + d + 6, y: FLOOR - 18, w: 24, h: 18}); });
+    const fy = SURF + 40 + r() * 350;
+    for (let j = 0; j < 4 + (r() * 3 | 0); j++) { const fx = o + x + 150 + j * 30, yy = fy + Math.sin(j * 1.3) * 25;
+      SW.fish.push({el: mkE('sf', '🐟', fx, yy, 26, 22), ox: fx, x: fx, y: yy, by: yy, t: j, w: 26, h: 22, v: 10}); }
+  }
+  for (let i = 0; i < 7; i++) { const bx = o + 450 + i * 520, by = 250 + (i % 3) * 70; SW.bubs.push({el: mkE('bb', '🫧', bx, by, 28, 28), x: bx, y: by, w: 28, h: 28, got: false}); }
+  [[1200, '🛡️', 'shield'], [2700, '💖', 'life']].forEach(([x, e, t]) => SW.pk.push({el: mkE('bb', e, o + x, 420, 28, 28), x: o + x, y: 420, w: 28, h: 28, t, got: false}));
+  const no = Math.min(1 + k * 2, 7);
+  for (let i = 0; i < no; i++) { const a = o + 400 + i * 3000 / no; mkOrca(a, a + 900, 250 + (i % 2) * 120, k); }
+  for (let i = 0; i < Math.min(k - 1, 3); i++) { const fx = [.3, -.3, 0, 0][(i + k) % 4], fy = fx ? 0 : (i % 2 ? .3 : -.3); mkE('cur', '≈'.repeat(300), o + 900 + i * 1000, 200, 300, 330); SW.cur.push({x: o + 900 + i * 1000, y: 200, w: 300, h: 330, fx, fy}); }
+}
+function enterSwim() {
+  swimming = true; swimScore = score; pg.on = null; maxZ = 27; air = 100; combo = 0; pg.w = 46; pg.h = 26; pg.vx = 0; pg.vy = 1; pg.inv = 60; pg.face = 1;
+  $('air').classList.remove('hidden');
+  $('keys').innerHTML = '<kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> nager &nbsp;|&nbsp; 🐟 mange · 🫧 respire · évite 🦈 🐡 et les pics !';
+  toast('🌊 Plouf ! Mange les petits poissons, évite les dangers, respire !');
+}
+function swimUpdate() {
+  if (pg.inv > 0) pg.inv--;
+  if (pg.shield > 0) pg.shield--;
+  const ax = keys.r - keys.l, ay = keys.d - keys.u;
+  if (ax) pg.face = ax;
+  pg.vx = (pg.vx + ax * .4) * .93; pg.vy = (pg.vy + ay * .4) * .93;
+  for (const c of SW.cur) if (hit(pg, c)) { pg.vx += c.fx; pg.vy += c.fy; }
+  pg.x = Math.max(S, Math.min(75200 - pg.w, pg.x + pg.vx));
+  for (const b of SW.blk) if (hit(pg, b)) { pg.x = pg.vx > 0 ? b.x - pg.w : b.x + b.w; pg.vx = 0; }
+  pg.y = Math.max(SURF - 6, Math.min(FLOOR - pg.h, pg.y + pg.vy));
+  for (const b of SW.blk) if (hit(pg, b)) { pg.y = pg.vy > 0 ? b.y - pg.h : b.y + b.h; pg.vy = 0; }
+  // air
+  air = pg.y <= SURF + 2 ? Math.min(100, air + 2) : air - 100 / 1200;
+  $('airb').style.width = Math.max(0, air) + '%'; $('airb').style.background = air < 25 ? '#ef476f' : '#4cc9f0';
+  if (air <= 0) { air = 60; pg.y = SURF; pg.vy = 0; toast('😮‍💨 Plus d\'air ! −1 vie'); hurt(true); if (state !== 'PLAY') return; }
+  for (const b of SW.bubs) if (!b.got && hit(pg, b)) { b.got = true; b.el.style.display = 'none'; air = Math.min(100, air + 45); toast('🫧 Bulle d\'air !'); }
+  // dangers
+  const m = DIFF[diff].m;
+  for (const s of SW.spk) if (hit(pg, s)) { hurt(); if (state !== 'PLAY') return; }
+  for (const s of SW.sharks) {
+    s.x += s.dir * s.sp; if (s.x <= s.a || s.x + s.w >= s.b) s.dir *= -1;
+    if (Math.abs(pg.x - s.x) < 320) s.y += Math.sign(pg.y - s.y) * .5 * m;
+    s.y = Math.max(SURF + 10, Math.min(FLOOR - 34, s.y));
+    s.el.style.left = s.x + 'px'; s.el.style.top = s.y + 'px'; s.el.style.transform = `scaleX(${s.dir > 0 ? -1 : 1})`;
+    if (hit(pg, s)) { hurt(); if (state !== 'PLAY') return; }
+  }
+  for (const p of SW.puffs) {
+    p.t += .035 * m; p.y = p.base + Math.sin(p.t) * p.amp; p.el.style.top = p.y + 'px';
+    if (hit(pg, p)) { hurt(); if (state !== 'PLAY') return; }
+  }
+  for (const o of SW.orcas) {
+    const near = Math.abs(pg.x - o.x) < 500;
+    if (near) o.dir = pg.x > o.x ? 1 : -1; else if (o.x <= o.a) o.dir = 1; else if (o.x + o.w >= o.b) o.dir = -1;
+    o.x = Math.max(o.a - 200, Math.min(o.b + 200, o.x + o.dir * o.sp * (near ? 1.25 : 1)));
+    if (near) o.y += Math.sign(pg.y - o.y) * 1.3 * m; o.y = Math.max(SURF + 10, Math.min(FLOOR - 40, o.y));
+    o.el.style.left = o.x + 'px'; o.el.style.top = o.y + 'px'; o.el.style.transform = `scaleX(${o.dir > 0 ? -1 : 1})`;
+    if (hit(pg, o)) { hurt(); if (state !== 'PLAY') return; }
+  }
+  for (const s of SW.mines) if (hit(pg, s)) { hurt(); if (state !== 'PLAY') return; }
+  for (const p of SW.squids) { p.t += .06 * m; p.y = p.base + Math.sin(p.t) * p.amp; p.el.style.top = p.y + 'px'; if (hit(pg, p)) { hurt(); if (state !== 'PLAY') return; } }
+  for (const p of SW.pk) if (!p.got && hit(pg, p)) {
+    p.got = true; p.el.style.display = 'none';
+    if (p.t === 'shield') { pg.shield = 480; toast('🛡️ Bouclier ! 8 s'); } else { if (lives < 7) lives++; toast('💖 Vie en plus !'); } hud();
+  }
+  // poissons
+  if (comboT > 0 && --comboT === 0) combo = 0;
+  for (let i = SW.fish.length - 1; i >= 0; i--) {
+    const f = SW.fish[i]; f.t += .05; f.x = f.ox + Math.sin(f.t * .7) * 25; f.y = f.by + Math.sin(f.t) * 8;
+    f.el.style.left = f.x + 'px'; f.el.style.top = f.y + 'px';
+    if (hit(pg, f)) {
+      combo++; comboT = 100; const mult = 1 + Math.min(2, combo >> 2);
+      score += f.v * mult; f.el.remove(); SW.fish.splice(i, 1); hud();
+      if (combo % 4 === 0 && mult > 1) toast('🔥 Combo x' + mult + ' !');
+    }
+  }
+  const z = zoneOf(pg.x);
+  if (z !== stage) { stage = z; $('stageName').textContent = STAGES[z]; if (z > maxZ) { maxZ = z; score += 100; hud(); air = 100; toast('✅ Stage ' + z + ' terminé ! +100'); } }
+  if (hit(pg, FLAG)) {
+    score += 100 + Math.round(air) * 2; hud(); state = 'WIN'; $('winScore').textContent = score; $('winScreen').classList.remove('hidden');
+  }
+}
+
+function update() {
+  if (state === 'TRANS') {
+    trans.t++; const k = trans.t / 60;
+    pg.x = trans.x0 + (trans.x1 - trans.x0) * k;
+    pg.y = trans.y0 + (trans.y1 - trans.y0) * k - (trans.dive ? 330 : 120) * Math.sin(Math.PI * k);
+    if (trans.t >= 60) {
+      Object.assign(pg, {x: trans.x1, y: trans.y1, vx: 0, vy: 0, inv: 90});
+      cp = {x: trans.x1 - 20, y: 560}; if (trans.dive) enterSwim(); trans = null; state = 'PLAY';
+    }
+    return;
+  }
+  if (state !== 'PLAY') return;
+  if (swimming) { swimUpdate(); return; }
+  if (pg.inv > 0) pg.inv--;
+  if (pg.shield > 0) pg.shield--;
+  if (pg.speed > 0) pg.speed--;
+  if (wonder.t > 0) { wonder.t--; if (wonder.k === 'coins' && wonder.t % 8 === 0) { score += 3; hud(); } if (wonder.t === 0) endWonder(); }
+
+  const v = pg.speed > 0 ? 7 : (wonder.t > 0 && wonder.k === 'rush') ? 8 : 5; pg.vx = keys.l ? -v : keys.r ? v : 0;
+  if (pg.vx) pg.face = pg.vx > 0 ? 1 : -1;
+  if (zoneOf(pg.x) === 16) pg.vx -= pg.on ? 1 : 2.2;
+  if (zoneOf(pg.x) === 25) { pg.iv = (pg.iv || 0) * 0.92 + pg.vx * 0.08; pg.vx = pg.iv; }
+  pg.x = Math.max(0, Math.min(75200 - pg.w, pg.x + pg.vx));
+  for (const s of solids) if (hit(pg, s)) {
+    if (pg.vx > 0) pg.x = s.x - pg.w; else if (pg.vx < 0) pg.x = s.x + s.w;
+  }
+
+  pg.vy = Math.min(pg.vy + (wonder.t > 0 && wonder.k === 'moon' ? 0.3 : 0.6), 14); pg.y += pg.vy; pg.on = null;
+  for (const s of solids) if (hit(pg, s)) {
+    if (pg.vy > 0) { pg.y = s.y - pg.h; pg.vy = 0; pg.on = s; pg.dj = 1; if (s.el.hasAttribute('data-cp')) cp = {x: pg.x - 20, y: s.y}; }
+    else if (pg.vy < 0) { pg.y = s.y + s.h; pg.vy = 0; bump(s); }
+  }
+
+  for (let i = 0; i < GATES.length; i++) if (!done.has(i) && hit(pg, {x: GATES[i][0] - 8, y: 0, w: 24, h: 560})) {
+    done.add(i); score += 100; hud(); toast(i === 26 ? '🤿 Ping\'u plonge dans l\'eau !' : '✅ Stage ' + (i + 1) + ' terminé ! +100');
+    trans = {t: 0, x0: pg.x, y0: pg.y, x1: GATES[i][1], y1: i === 26 ? 260 : 518, dive: i === 26}; pg.inv = 200; state = 'TRANS'; return;
+  }
+  if (pg.y > 680) { hurt(true); return; }
+  for (const sp of spikes) if (hit(pg, sp)) { hurt(); return; }
+
+  for (const c of crabs) {
+    if (!c.alive) continue;
+    c.x += c.vx;
+    if (c.x <= c.a || c.x + c.w >= c.b) c.vx *= -1;
+    c.el.style.left = c.x + 'px'; c.el.style.top = c.y + 'px';
+    if (hit(pg, c)) {
+      if (pg.vy > 0 && pg.y + pg.h - pg.vy <= c.y + 12) {
+        c.alive = false; c.el.style.display = 'none'; pg.vy = -9; score += 20; hud();
+      } else { hurt(); return; }
+    }
+  }
+
+  for (const b of birds) {
+    if (!b.alive) continue;
+    b.x += b.dir * b.sp; if (b.x <= b.a || b.x + b.w >= b.b) b.dir *= -1;
+    b.t += 0.06; b.y = b.base + Math.sin(b.t) * 40;
+    b.el.style.left = b.x + 'px'; b.el.style.top = b.y + 'px';
+    if (hit(pg, b)) {
+      if (pg.vy > 0 && pg.y + pg.h - pg.vy <= b.y + 14) { b.alive = false; b.el.style.display = 'none'; pg.vy = -9; score += 40; hud(); }
+      else { hurt(); return; }
+    }
+  }
+
+  for (const p of pus) if (!p.got && hit(pg, p)) {
+    p.got = true; p.el.style.display = 'none'; score += 25;
+    if (p.t === 'shield') { pg.shield = 480; toast('🛡️ Bouclier ! Invincible 8 s'); }
+    else if (p.t === 'speed') { pg.speed = 420; toast('⚡ Vitesse ! 7 s'); }
+    else if (p.t === 'poison') poison();
+    else if (p.t === 'pmoon') { score += 100; toast('🌙 Power Moon ! +100'); }
+    else if (p.t === 'wonder') startWonder(p.el.dataset.k);
+    else { if (lives < 7) lives++; toast('💖 Vie en plus !'); }
+    hud();
+  }
+
+  for (const m of monkeys) {
+    if (!m.alive) continue;
+    if (Math.abs(pg.x - m.x) < 280) m.dir = pg.x > m.x ? 1 : -1;
+    else if (m.x <= m.a || m.x + m.w >= m.b) m.dir *= -1;
+    m.x = Math.max(m.a, Math.min(m.b - m.w, m.x + m.dir * m.sp));
+    m.vy += 0.5; m.y += m.vy;
+    if (m.y >= m.base) {
+      m.y = m.base; m.vy = 0;
+      if (--m.cd <= 0) { m.vy = -9; m.cd = 60 + (Math.random() * 40 | 0); }
+    }
+    m.el.style.left = m.x + 'px'; m.el.style.top = m.y + 'px';
+    if (hit(pg, m)) {
+      if (pg.vy > 0 && pg.y + pg.h - pg.vy <= m.y + 14) { m.alive = false; m.el.style.display = 'none'; pg.vy = -9; score += 30; hud(); }
+      else { hurt(); return; }
+    }
+  }
+
+  for (let i = fish.length - 1; i >= 0; i--) if (hit(pg, fish[i])) {
+    score += fish[i].gold ? 50 : 10; fish[i].el.remove(); fish.splice(i, 1); hud();
+  }
+
+  const z = zoneOf(pg.x);
+  if (z !== stage) { stage = z; $('stageName').textContent = STAGES[z]; if (z > 0) toast('➡️ ' + STAGES[z]); }
+
+  if (hit(pg, FLAG)) {
+    score += 100 + Math.round(Math.max(0, 560 - (pg.y + pg.h)) * 2); hud(); state = 'WIN'; pg.x = FLAG.x - 8;
+    $('winScore').textContent = score; $('winScreen').classList.remove('hidden');
+  }
+}
+
+function render() {
+  P.style.transform = `translate(${pg.x}px,${pg.y}px)`;
+  const sv = P.children[0], sw = P.children[1];
+  sv.style.display = swimming ? 'none' : ''; sw.style.display = swimming ? '' : 'none';
+  sv.style.transform = `scaleX(${pg.face}) rotate(${trans && trans.dive ? -25 + 115 * trans.t / 60 : 0}deg)`;
+  sw.style.transform = `scaleX(${pg.face}) rotate(${Math.max(-30, Math.min(30, pg.vy * 8))}deg)`;
+  P.style.filter = pg.shield > 0 ? 'drop-shadow(0 0 8px #ffd166)' : pg.speed > 0 ? 'drop-shadow(0 0 8px #4cc9f0)' : '';
+  P.style.opacity = pg.inv > 0 && (pg.inv >> 2) % 2 ? 0.3 : 1;
+  scrollTo(world.offsetLeft + pg.x - innerWidth * 0.35, world.offsetTop + pg.y - innerHeight * 0.6);
+}
+
+addEventListener('keydown', e => {
+  if (state === 'PLAY' && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (e.code === 'ArrowLeft') keys.l = 1;
+  if (e.code === 'ArrowRight') keys.r = 1;
+  if (e.code === 'ArrowDown') keys.d = 1;
+  if (e.code === 'ArrowUp' || e.code === 'Space') keys.u = 1;
+  if (e.code === 'ArrowDown' && state === 'PLAY' && !swimming && pg.on && pg.on.el.dataset.to) {
+    const t = +pg.on.el.dataset.to, g = GATES[t - 2];
+    pg.x = g[1]; pg.y = 518; pg.vy = 0; cp = {x: g[1] - 20, y: 560}; toast('🌀 Téléportation → Stage ' + t); if (t === 28) { pg.y = 260; enterSwim(); }
+  }
+  if ((e.code === 'ArrowUp' || e.code === 'Space') && state === 'PLAY' && !swimming) {
+    if (pg.on) { pg.vy = -12.5; pg.on = null; }
+    else if (pg.dj && !e.repeat) { pg.vy = -11; pg.dj = 0; toast('⤴️ Double saut !'); }
+  }
+});
+addEventListener('keyup', e => {
+  if (e.code === 'ArrowLeft') keys.l = 0;
+  if (e.code === 'ArrowRight') keys.r = 0;
+  if (e.code === 'ArrowDown') keys.d = 0;
+  if (e.code === 'ArrowUp' || e.code === 'Space') keys.u = 0;
+});
+['startBtn', 'restartBtn', 'againBtn'].forEach(id => $(id).addEventListener('click', e => { e.target.blur(); start(id === 'restartBtn' && restartWater); }));
+
+function loop() { update(); render(); requestAnimationFrame(loop); }
+addEventListener('load', () => { initWorlds(); init(); hud(); $('stageName').textContent = STAGES[0]; loop(); });
+
+</script>
+</body>
+</html>
